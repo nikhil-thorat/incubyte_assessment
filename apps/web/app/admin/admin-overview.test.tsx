@@ -7,6 +7,10 @@ vi.mock('@/lib/events', () => ({
   getEvents: vi.fn(),
 }));
 
+vi.mock('@/lib/users', () => ({
+  listUsers: vi.fn().mockResolvedValue([]),
+}));
+
 import { getEvents } from '@/lib/events';
 
 const events: Event[] = [
@@ -15,6 +19,7 @@ const events: Event[] = [
     eventCode: 'EVT-A1',
     name: 'TypeScript Bengaluru',
     venue: 'Koramangala, Bengaluru',
+    city: 'Bangalore',
     category: 'Conference',
     startsAt: '2026-12-18T09:00:00.000Z',
     ticketPriceMinor: 120000,
@@ -25,6 +30,7 @@ const events: Event[] = [
     eventCode: 'EVT-A2',
     name: 'React Chennai',
     venue: 'Teynampet, Chennai',
+    city: 'Chennai',
     category: 'Meetup',
     startsAt: '2026-12-20T09:00:00.000Z',
     ticketPriceMinor: 0,

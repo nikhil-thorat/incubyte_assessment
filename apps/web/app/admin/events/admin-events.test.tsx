@@ -19,6 +19,7 @@ const existingEvent: Event = {
   eventCode: 'EVT-0102030405',
   name: 'TypeScript Bengaluru',
   venue: 'Koramangala, Bengaluru',
+  city: 'Bangalore',
   category: 'Conference',
   startsAt: '2031-05-01T10:00:00.000Z',
   ticketPriceMinor: 120000,
@@ -30,6 +31,7 @@ const pastEvent: Event = {
   eventCode: 'EVT-PAST000001',
   name: 'Systems Summit 2024',
   venue: 'Indiranagar, Bengaluru',
+  city: 'Bangalore',
   category: 'Conference',
   startsAt: '2024-05-01T10:00:00.000Z',
   ticketPriceMinor: 50000,
@@ -51,6 +53,7 @@ describe('admin event management', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Create event' }));
     fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'React Pune' } });
     fireEvent.change(screen.getByLabelText('Venue'), { target: { value: 'Hinjewadi, Pune' } });
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Pune' } });
     fireEvent.change(screen.getByLabelText('Date and time'), { target: { value: '2031-06-12T10:30' } });
     fireEvent.change(screen.getByLabelText('Ticket price (₹)'), { target: { value: '850' } });
     fireEvent.change(screen.getByLabelText('Available seats'), { target: { value: '0' } });
@@ -59,6 +62,7 @@ describe('admin event management', () => {
     await waitFor(() => expect(createEvent).toHaveBeenCalledWith({
       name: 'React Pune',
       venue: 'Hinjewadi, Pune',
+      city: 'Pune',
       category: 'Conference',
       startsAt: new Date('2031-06-12T10:30').toISOString(),
       ticketPriceMinor: 85000,

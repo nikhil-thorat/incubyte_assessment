@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { LoaderCircle, RotateCw } from 'lucide-react';
+import { LoaderCircle, Plus, RotateCw, Search } from 'lucide-react';
 import { ApiError } from '@/lib/api';
 import {
   addSeats,
@@ -17,6 +17,7 @@ import { formatEventWhen, formatPrice, hasEventStarted } from '@/lib/format';
 interface EventFormValues {
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: string;
   price: string;
@@ -26,6 +27,7 @@ interface EventFormValues {
 const blankForm: EventFormValues = {
   name: '',
   venue: '',
+  city: '',
   category: 'Conference',
   startsAt: '',
   price: '0',
@@ -80,7 +82,7 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
   );
   const visibleEvents = events.filter((event) => {
     const search = query.trim().toLowerCase();
-    const matchesSearch = !search || `${event.name} ${event.venue} ${event.eventCode}`.toLowerCase().includes(search);
+    const matchesSearch = !search || `${event.name} ${event.venue} ${event.city} ${event.eventCode}`.toLowerCase().includes(search);
     const past = hasEventStarted(event.startsAt);
     const matchesSchedule =
       schedule === 'all' || (schedule === 'upcoming' ? !past : past);
@@ -100,6 +102,7 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
     setForm({
       name: event.name,
       venue: event.venue,
+      city: event.city,
       category: event.category,
       startsAt: localDateTime(event.startsAt),
       price: (event.ticketPriceMinor / 100).toFixed(2),
@@ -116,11 +119,12 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
     setNotice('');
     const name = form.name.trim();
     const venue = form.venue.trim();
+    const city = form.city.trim();
     const parsedDate = form.startsAt ? new Date(form.startsAt) : null;
     const price = Number(form.price);
     const seats = Number(form.seats);
-    if (!name || !venue) {
-      setFormError('Enter both an event name and a venue.');
+    if (!name || !venue || !city) {
+      setFormError('Enter an event name, venue, and city.');
       return;
     }
     if (!parsedDate || Number.isNaN(parsedDate.getTime())) {
@@ -141,6 +145,7 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
       const input = {
         name,
         venue,
+        city,
         category: form.category,
         startsAt: parsedDate.toISOString(),
         ticketPriceMinor: Math.round(price * 100),
@@ -210,7 +215,9 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
           <h1>Events</h1>
           <p>Manage developer conferences, meetups, and workshops across upcoming and past dates.</p>
         </div>
-        <button className="admin-primary-action" type="button" onClick={beginCreate}>Create event</button>
+        <button className="admin-primary-action" type="button" onClick={beginCreate}>
+          <Plus size={16} aria-hidden="true" /> Create event
+        </button>
       </div>
 
       {notice && <p className={`admin-notice${noticeTone === 'error' ? ' is-error' : ''}`} role={noticeTone === 'error' ? 'alert' : 'status'}>{notice}</p>}
@@ -232,6 +239,10 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
             <label>
               Venue
               <input required maxLength={200} value={form.venue} onChange={(event) => setForm({ ...form, venue: event.target.value })} />
+            </label>
+            <label>
+              City
+              <input required maxLength={100} placeholder="e.g. Bangalore" value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} />
             </label>
             <label>
               Category
@@ -284,7 +295,7 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
         </section>
       )}
 
-      <section className="admin-table-section" aria-labelledby="event-list-title">
+      <section className="admin-panel-card admin-table-section" aria-labelledby="event-list-title">
         <div className="admin-section-heading">
           <div>
             <h2 id="event-list-title">Event inventory</h2>
@@ -295,7 +306,8 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
         <div className="admin-toolbar">
           <label className="admin-search">
             <span className="sr-only">Search events</span>
-            <input type="search" placeholder="Search name, venue, or event code" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <Search size={15} className="admin-search-icon" aria-hidden="true" />
+            <input type="search" placeholder="Search name, city, venue, or event code" value={query} onChange={(event) => setQuery(event.target.value)} />
           </label>
           <label className="admin-category-filter">
             <span className="sr-only">Filter by category</span>
@@ -357,9 +369,12 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
                           {past ? ' · Past' : ''}
                         </span>
                       </th>
-                      <td>{event.venue}</td>
+                      <td>
+                        {event.venue}
+                        {event.city ? <span className="admin-row-meta">{event.city}</span> : null}
+                      </td>
                       <td><time dateTime={event.startsAt}>{when.long}</time></td>
-                      <td className="numeric"><span className={event.availableSeats === 0 ? 'admin-sold-out' : ''}>{event.availableSeats.toLocaleString('en-IN')}</span></td>
+                      <td className="numeric"><span className={event.availableSeats === 0 ? 'admin-sold-out' : 'admin-seats-ok'}>{event.availableSeats.toLocaleString('en-IN')}</span></td>
                       <td className="numeric">{formatPrice(event.ticketPriceMinor)}</td>
                       <td className="admin-row-actions">
                         <button className="admin-text-button" type="button" onClick={() => beginEdit(event)}>Edit</button>
