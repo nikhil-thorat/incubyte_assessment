@@ -12,6 +12,8 @@ import { toPublicUser, type PublicUser } from './auth-service.js';
 export type SeedAdminInput = {
   email: string;
   password: string;
+  name?: string;
+  city?: string;
 };
 
 export type SeedAdminResult = {
@@ -29,7 +31,12 @@ export async function seedAdmin(db: Queryable, input: SeedAdminInput): Promise<S
   const passwordHash = await hashPassword(input.password);
 
   try {
-    const user = await createAdmin(db, { email: input.email, passwordHash });
+    const user = await createAdmin(db, {
+      name: input.name?.trim() || 'Admin',
+      email: input.email,
+      city: input.city?.trim() || 'Bangalore',
+      passwordHash,
+    });
     return { user: toPublicUser(user), created: true };
   } catch (error) {
     if (error instanceof DuplicateEmailError) {

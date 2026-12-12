@@ -24,6 +24,7 @@ function eventDetails(
   return {
     name: 'Test Event',
     venue: 'Test Venue',
+    city: 'Bangalore',
     category: 'Music',
     startsAt: new Date(Date.now() + 86_400_000),
     ticketPriceMinor: 50000,
@@ -118,6 +119,7 @@ describe('updateEvent', () => {
     const updated = await updateEvent(pool, event.id, {
       name: 'Updated Event',
       venue: 'Updated Venue',
+      city: 'Pune',
       category: 'Theatre',
       startsAt,
       ticketPriceMinor: 75000,
@@ -128,6 +130,7 @@ describe('updateEvent', () => {
       eventCode: event.eventCode,
       name: 'Updated Event',
       venue: 'Updated Venue',
+      city: 'Pune',
       category: 'Theatre',
       startsAt,
       ticketPriceMinor: 75000,
@@ -140,6 +143,7 @@ describe('updateEvent', () => {
       updateEvent(pool, '00000000-0000-0000-0000-000000000000', {
         name: 'Missing',
         venue: 'Missing',
+        city: 'Bangalore',
         category: 'Missing',
         startsAt: new Date('2031-05-01T19:00:00.000Z'),
         ticketPriceMinor: 100,
@@ -166,7 +170,9 @@ describe('deleteEvent', () => {
   it('rejects deletion when the event has bookings', async () => {
     const event = await createEvent(pool, eventDetails());
     const user = await createUser(pool, {
+      name: 'Booker',
       email: 'booker@example.com',
+      city: 'Bangalore',
       passwordHash: 'argon2-hash',
     });
     await createBooking(pool, {

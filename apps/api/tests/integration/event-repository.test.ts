@@ -25,6 +25,7 @@ function eventInput(overrides: Partial<CreateEventInput> = {}): CreateEventInput
     eventCode: 'EVT-001',
     name: 'Test Event',
     venue: 'Test Venue',
+    city: 'Bangalore',
     category: 'Music',
     startsAt: new Date('2030-01-01T18:00:00.000Z'),
     ticketPriceMinor: 50000,
@@ -53,6 +54,7 @@ describe('createEvent', () => {
       eventCode: 'EVT-001',
       name: 'Test Event',
       venue: 'Test Venue',
+      city: 'Bangalore',
       category: 'Music',
       startsAt: new Date('2030-01-01T18:00:00.000Z'),
       ticketPriceMinor: 50000,
@@ -79,6 +81,7 @@ describe('updateEvent', () => {
     const updated = await updateEvent(pool, created.id, {
       name: 'Updated Event',
       venue: 'Updated Venue',
+      city: 'Hyderabad',
       category: 'Theatre',
       startsAt: new Date('2031-05-01T19:00:00.000Z'),
       ticketPriceMinor: 75000,
@@ -89,6 +92,7 @@ describe('updateEvent', () => {
       eventCode: 'EVT-001',
       name: 'Updated Event',
       venue: 'Updated Venue',
+      city: 'Hyderabad',
       category: 'Theatre',
       startsAt: new Date('2031-05-01T19:00:00.000Z'),
       ticketPriceMinor: 75000,
@@ -102,6 +106,7 @@ describe('updateEvent', () => {
       updateEvent(pool, '00000000-0000-0000-0000-000000000000', {
         name: 'Missing',
         venue: 'Missing',
+        city: 'Bangalore',
         category: 'Missing',
         startsAt: new Date('2031-05-01T19:00:00.000Z'),
         ticketPriceMinor: 100,
@@ -205,11 +210,10 @@ describe('deleteEvent', () => {
     const created = await createEvent(pool, eventInput());
     const userId = '00000000-0000-0000-0000-000000000001';
 
-    await pool.query('INSERT INTO users (id, email, password_hash) VALUES ($1, $2, $3)', [
-      userId,
-      'booker@example.com',
-      'hash',
-    ]);
+    await pool.query(
+      'INSERT INTO users (id, name, email, city, password_hash) VALUES ($1, $2, $3, $4, $5)',
+      [userId, 'Booker', 'booker@example.com', 'Bangalore', 'hash'],
+    );
     await pool.query(
       `INSERT INTO bookings (user_id, event_id, tickets, total_price_minor)
        VALUES ($1, $2, $3, $4)`,
@@ -264,6 +268,29 @@ describe('listUpcomingEvents', () => {
     expect(events.map((event) => event.id)).toEqual([sooner.id, later.id]);
     expect(events.map((event) => event.id)).not.toContain(past.id);
   });
+
+  it('filters upcoming events by city case-insensitively', async () => {
+    const blr = await createEvent(
+      pool,
+      eventInput({
+        eventCode: 'BLR',
+        city: 'Bangalore',
+        startsAt: new Date(Date.now() + 86_400_000),
+      }),
+    );
+    await createEvent(
+      pool,
+      eventInput({
+        eventCode: 'HYD',
+        city: 'Hyderabad',
+        startsAt: new Date(Date.now() + 86_400_000),
+      }),
+    );
+
+    const events = await listUpcomingEvents(pool, 'bangalore');
+
+    expect(events.map((event) => event.id)).toEqual([blr.id]);
+  });
 });
 
 describe('searchEvents', () => {
@@ -314,6 +341,13 @@ describe('searchEvents', () => {
     const comedy = await createEvent(pool, eventInput({ eventCode: 'COMEDY', category: 'Comedy' }));
 
     await expect(searchEvents(pool, { category: 'Comedy' })).resolves.toEqual([comedy]);
+  });
+
+  it('filters by city case-insensitively', async () => {
+    const pune = await createEvent(pool, eventInput({ eventCode: 'PUNE', city: 'Pune' }));
+    await createEvent(pool, eventInput({ eventCode: 'MUM', city: 'Mumbai' }));
+
+    await expect(searchEvents(pool, { city: 'pune' })).resolves.toEqual([pune]);
   });
 
   it('filters by an inclusive start-time range', async () => {

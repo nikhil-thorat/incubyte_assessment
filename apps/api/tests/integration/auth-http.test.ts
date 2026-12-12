@@ -52,9 +52,11 @@ function authCookiePair(response: {
 }
 
 describe('POST /api/auth/register', () => {
-  it('creates a user, sets an HttpOnly cookie and returns the public user', async () => {
+  it('creates a user with name and city, sets an HttpOnly cookie and returns the public user', async () => {
     const response = await request(app).post('/api/auth/register').send({
+      name: '  Aarav Sharma  ',
       email: '  User@Example.COM ',
+      city: '  Bangalore  ',
       password: 'password123',
     });
 
@@ -62,7 +64,9 @@ describe('POST /api/auth/register', () => {
     expect(response.body).toEqual({
       user: {
         id: expect.any(String),
+        name: 'Aarav Sharma',
         email: 'user@example.com',
+        city: 'Bangalore',
         role: 'user',
         createdAt: expect.any(String),
       },
@@ -94,9 +98,22 @@ describe('POST /api/auth/register', () => {
     expect(setCookies(response)).toHaveLength(0);
   });
 
+  it('rejects missing name or city on registration', async () => {
+    const response = await request(app).post('/api/auth/register').send({
+      email: 'missing-profile@example.com',
+      password: 'password123',
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(setCookies(response)).toHaveLength(0);
+  });
+
   it('does not allow public role assignment', async () => {
     const response = await request(app).post('/api/auth/register').send({
+      name: 'Admin Wannabe',
       email: 'admin@example.com',
+      city: 'Bangalore',
       password: 'password123',
       role: 'admin',
     });
@@ -108,12 +125,16 @@ describe('POST /api/auth/register', () => {
 
   it('rejects duplicate emails regardless of case', async () => {
     await request(app).post('/api/auth/register').send({
+      name: 'First User',
       email: 'duplicate@example.com',
+      city: 'Bangalore',
       password: 'password123',
     });
 
     const response = await request(app).post('/api/auth/register').send({
+      name: 'Second User',
       email: 'DUPLICATE@example.com',
+      city: 'Pune',
       password: 'password456',
     });
 
@@ -125,7 +146,9 @@ describe('POST /api/auth/register', () => {
 describe('POST /api/auth/login', () => {
   it('authenticates valid credentials and establishes a session', async () => {
     await request(app).post('/api/auth/register').send({
+      name: 'Login User',
       email: 'login@example.com',
+      city: 'Hyderabad',
       password: 'password123',
     });
 
@@ -136,7 +159,9 @@ describe('POST /api/auth/login', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.user).toMatchObject({
+      name: 'Login User',
       email: 'login@example.com',
+      city: 'Hyderabad',
       role: 'user',
     });
     expect(response.body.user).not.toHaveProperty('passwordHash');
@@ -184,7 +209,9 @@ describe('GET /api/auth/me', () => {
 
   it('rejects a token for a user that no longer exists', async () => {
     const register = await request(app).post('/api/auth/register').send({
+      name: 'Deleted User',
       email: 'deleted@example.com',
+      city: 'Chennai',
       password: 'password123',
     });
 

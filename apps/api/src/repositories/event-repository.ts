@@ -6,6 +6,7 @@ export type Event = {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: Date;
   ticketPriceMinor: number;
@@ -18,6 +19,7 @@ export type CreateEventInput = {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: Date;
   ticketPriceMinor: number;
@@ -27,6 +29,7 @@ export type CreateEventInput = {
 export type UpdateEventInput = {
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: Date;
   ticketPriceMinor: number;
@@ -35,6 +38,7 @@ export type UpdateEventInput = {
 export type EventSearchFilters = {
   name?: string;
   venue?: string;
+  city?: string;
   category?: string;
   startsAfter?: Date;
   startsBefore?: Date;
@@ -66,6 +70,7 @@ type EventRow = {
   event_code: string;
   name: string;
   venue: string;
+  city: string;
   category: string;
   starts_at: Date;
   ticket_price_minor: number;
@@ -75,18 +80,19 @@ type EventRow = {
 };
 
 const eventColumns =
-  'id, event_code, name, venue, category, starts_at, ticket_price_minor, available_seats, created_at, updated_at';
+  'id, event_code, name, venue, city, category, starts_at, ticket_price_minor, available_seats, created_at, updated_at';
 
 export async function createEvent(db: Queryable, input: CreateEventInput): Promise<Event> {
   try {
     const result = await db.query<EventRow>(
-      `INSERT INTO events (event_code, name, venue, category, starts_at, ticket_price_minor, available_seats)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO events (event_code, name, venue, city, category, starts_at, ticket_price_minor, available_seats)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING ${eventColumns}`,
       [
         input.eventCode,
         input.name,
         input.venue,
+        input.city,
         input.category,
         input.startsAt,
         input.ticketPriceMinor,
@@ -119,13 +125,14 @@ export async function updateEvent(
     `UPDATE events
         SET name = $1,
             venue = $2,
-            category = $3,
-            starts_at = $4,
-            ticket_price_minor = $5,
+            city = $3,
+            category = $4,
+            starts_at = $5,
+            ticket_price_minor = $6,
             updated_at = CURRENT_TIMESTAMP
-      WHERE id = $6
+      WHERE id = $7
       RETURNING ${eventColumns}`,
-    [input.name, input.venue, input.category, input.startsAt, input.ticketPriceMinor, id],
+    [input.name, input.venue, input.city, input.category, input.startsAt, input.ticketPriceMinor, id],
   );
 
   const row = result.rows[0];
@@ -209,7 +216,20 @@ export async function findEventById(db: Queryable, id: string): Promise<Event | 
   return row ? toEvent(row) : null;
 }
 
-export async function listUpcomingEvents(db: Queryable): Promise<Event[]> {
+export async function listUpcomingEvents(db: Queryable, city?: string): Promise<Event[]> {
+  if (city !== undefined) {
+    const result = await db.query<EventRow>(
+      `SELECT ${eventColumns}
+         FROM events
+        WHERE starts_at > CURRENT_TIMESTAMP
+          AND LOWER(city) = LOWER($1)
+        ORDER BY starts_at, id`,
+      [city],
+    );
+
+    return result.rows.map(toEvent);
+  }
+
   const result = await db.query<EventRow>(
     `SELECT ${eventColumns}
        FROM events
@@ -235,6 +255,11 @@ export async function searchEvents(
   if (filters.venue !== undefined) {
     values.push(`%${filters.venue}%`);
     conditions.push(`venue ILIKE $${values.length}`);
+  }
+
+  if (filters.city !== undefined) {
+    values.push(`%${filters.city}%`);
+    conditions.push(`city ILIKE $${values.length}`);
   }
 
   if (filters.category !== undefined) {
@@ -278,6 +303,7 @@ function toEvent(row: EventRow): Event {
     eventCode: row.event_code,
     name: row.name,
     venue: row.venue,
+    city: row.city,
     category: row.category,
     startsAt: row.starts_at,
     ticketPriceMinor: row.ticket_price_minor,

@@ -30,6 +30,7 @@ export type BookingWithEvent = {
     eventCode: string;
     name: string;
     venue: string;
+    city: string;
     category: string;
     startsAt: Date;
   };
@@ -61,6 +62,7 @@ type BookingWithEventRow = {
   event_code: string;
   event_name: string;
   event_venue: string;
+  event_city: string;
   event_category: string;
   event_starts_at: Date;
 };
@@ -128,6 +130,7 @@ export async function listBookingsByUser(
             e.event_code,
             e.name AS event_name,
             e.venue AS event_venue,
+            e.city AS event_city,
             e.category AS event_category,
             e.starts_at AS event_starts_at
        FROM bookings b
@@ -198,6 +201,7 @@ function toBookingWithEvent(row: BookingWithEventRow): BookingWithEvent {
       eventCode: row.event_code,
       name: row.event_name,
       venue: row.event_venue,
+      city: row.event_city,
       category: row.event_category,
       startsAt: row.event_starts_at,
     },

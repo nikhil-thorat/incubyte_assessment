@@ -30,10 +30,19 @@ describe('seedAdmin', () => {
 
     expect(result.created).toBe(true);
     expect(result.user).toMatchObject({
+      name: 'Admin',
       email: 'admin@example.com',
+      city: 'Bangalore',
       role: 'admin',
     });
-    expect(Object.keys(result.user).sort()).toEqual(['createdAt', 'email', 'id', 'role']);
+    expect(Object.keys(result.user).sort()).toEqual([
+      'city',
+      'createdAt',
+      'email',
+      'id',
+      'name',
+      'role',
+    ]);
 
     const stored = await findUserByEmail(pool, 'ADMIN@example.com');
 
@@ -65,7 +74,9 @@ describe('seedAdmin', () => {
 
   it('refuses to promote an existing non-admin account', async () => {
     const existing = await createUser(pool, {
+      name: 'Regular User',
       email: 'admin@example.com',
+      city: 'Bangalore',
       passwordHash: 'user-hash',
     });
 

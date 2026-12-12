@@ -18,13 +18,16 @@ async function createFixtures(
   } = {},
 ) {
   const user = await createUser(pool, {
+    name: 'Booker',
     email: 'booker@example.com',
+    city: 'Bangalore',
     passwordHash: 'argon2-hash',
   });
   const event = await eventRepository.createEvent(pool, {
     eventCode: 'EVT-001',
     name: 'Test Event',
     venue: 'Test Venue',
+    city: 'Bangalore',
     category: 'Music',
     startsAt: options.startsAt ?? new Date(Date.now() + 86_400_000),
     ticketPriceMinor: options.ticketPriceMinor ?? 50000,
@@ -151,6 +154,7 @@ describe('bookTickets', () => {
     await eventRepository.updateEvent(pool, event.id, {
       name: event.name,
       venue: event.venue,
+      city: event.city,
       category: event.category,
       startsAt: event.startsAt,
       ticketPriceMinor: 80000,
@@ -269,7 +273,9 @@ describe('cancelBooking', () => {
   it('does not let another user cancel the booking', async () => {
     const { user, event } = await createFixtures({ availableSeats: 10 });
     const otherUser = await createUser(pool, {
+      name: 'Other User',
       email: 'other@example.com',
+      city: 'Pune',
       passwordHash: 'argon2-hash',
     });
     const booking = await bookTickets(pool, {

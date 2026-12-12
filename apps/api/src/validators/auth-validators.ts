@@ -1,9 +1,13 @@
 import { z } from 'zod';
 
 const emailSchema = z.string().trim().pipe(z.email());
+const nameSchema = z.string().trim().min(1).max(120);
+const citySchema = z.string().trim().min(1).max(100);
 
 export const registerSchema = z.strictObject({
+  name: nameSchema,
   email: emailSchema,
+  city: citySchema,
   password: z.string().min(8).max(128),
 });
 

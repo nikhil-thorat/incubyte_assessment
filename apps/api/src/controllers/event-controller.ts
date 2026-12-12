@@ -17,6 +17,7 @@ import {
   bookTicketsSchema,
   createEventSchema,
   eventIdParamsSchema,
+  listEventsQuerySchema,
   searchEventsQuerySchema,
   updateEventSchema,
 } from '../validators/event-validators.js';
@@ -33,8 +34,9 @@ export type EventController = {
 
 export function createEventController(db: Pool): EventController {
   return {
-    list: async (_request, response) => {
-      const events = await listUpcomingEvents(db);
+    list: async (request, response) => {
+      const { city } = parseWith(listEventsQuerySchema, request.query);
+      const events = await listUpcomingEvents(db, city);
       response.status(200).json({ events });
     },
 

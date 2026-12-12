@@ -28,8 +28,23 @@ afterAll(async () => {
 });
 
 describe('initial schema migration', () => {
-  it('creates the users, events and bookings tables', async () => {
+  it('creates the users, events and bookings tables with user name/city and event city columns', async () => {
     await expect(listTables()).resolves.toEqual(['bookings', 'events', 'users']);
+
+    const columns = await pool.query<{ table_name: string; column_name: string }>(
+      `SELECT table_name, column_name
+         FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND ((table_name = 'users' AND column_name IN ('name', 'city'))
+            OR (table_name = 'events' AND column_name = 'city'))
+        ORDER BY table_name, column_name`,
+    );
+
+    expect(columns.rows).toEqual([
+      { table_name: 'events', column_name: 'city' },
+      { table_name: 'users', column_name: 'city' },
+      { table_name: 'users', column_name: 'name' },
+    ]);
   });
 
   it('rolls back the schema and applies it again', async () => {

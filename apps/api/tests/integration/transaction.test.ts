@@ -22,10 +22,10 @@ afterAll(async () => {
 describe('withTransaction', () => {
   it('commits work when the callback succeeds', async () => {
     await withTransaction(pool, async (client) => {
-      await client.query('INSERT INTO users (email, password_hash) VALUES ($1, $2)', [
-        'commit@example.com',
-        'hashed-password',
-      ]);
+      await client.query(
+        'INSERT INTO users (name, email, city, password_hash) VALUES ($1, $2, $3, $4)',
+        ['Commit User', 'commit@example.com', 'Bangalore', 'hashed-password'],
+      );
     });
 
     const result = await pool.query('SELECT id FROM users WHERE email = $1', [
@@ -38,10 +38,10 @@ describe('withTransaction', () => {
   it('rolls back work when the callback throws', async () => {
     await expect(
       withTransaction(pool, async (client) => {
-        await client.query('INSERT INTO users (email, password_hash) VALUES ($1, $2)', [
-          'rollback@example.com',
-          'hashed-password',
-        ]);
+        await client.query(
+          'INSERT INTO users (name, email, city, password_hash) VALUES ($1, $2, $3, $4)',
+          ['Rollback User', 'rollback@example.com', 'Bangalore', 'hashed-password'],
+        );
         throw new Error('boom');
       }),
     ).rejects.toThrow('boom');

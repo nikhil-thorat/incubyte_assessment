@@ -6,7 +6,9 @@ import { createUser, findUserByEmail } from '../repositories/user-repository.js'
 import { createPool } from '../storage/db.js';
 import { withTransaction } from '../storage/transaction.js';
 
+const DEMO_USER_NAME = 'Aarav Sharma';
 const DEMO_USER_EMAIL = 'demo@example.com';
+const DEMO_USER_CITY = 'Bangalore';
 const DEMO_USER_PASSWORD = 'demo-password-123';
 
 const DEMO_EVENTS = [
@@ -14,6 +16,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO01',
     name: 'React Day Bangalore',
     venue: 'Indiranagar Convention Hall, Bengaluru',
+    city: 'Bangalore',
     category: 'Conference',
     startsAt: new Date('2027-01-23T10:00:00+05:30'),
     ticketPriceMinor: 149900,
@@ -23,6 +26,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO02',
     name: 'Distributed Systems Workshop',
     venue: 'Koramangala 4th Block, Bengaluru',
+    city: 'Bangalore',
     category: 'Workshop',
     startsAt: new Date('2027-02-06T09:30:00+05:30'),
     ticketPriceMinor: 249900,
@@ -32,6 +36,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO03',
     name: 'TypeScript Meetup Bengaluru',
     venue: 'HSR Layout Sector 2, Bangalore',
+    city: 'Bangalore',
     category: 'Meetup',
     startsAt: new Date('2027-02-14T18:00:00+05:30'),
     ticketPriceMinor: 0,
@@ -41,6 +46,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO04',
     name: 'Cloud Native Hyderabad',
     venue: 'HITEC City Tech Park, Hyderabad',
+    city: 'Hyderabad',
     category: 'Conference',
     startsAt: new Date('2027-02-20T09:00:00+05:30'),
     ticketPriceMinor: 120000,
@@ -50,6 +56,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO05',
     name: 'AI Builders Hackathon',
     venue: 'Gachibowli Innovation Hub, Hyderabad',
+    city: 'Hyderabad',
     category: 'Hackathon',
     startsAt: new Date('2027-03-06T08:30:00+05:30'),
     ticketPriceMinor: 49900,
@@ -59,6 +66,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO06',
     name: 'Systems Engineering Chennai',
     venue: 'Teynampet Auditorium, Chennai',
+    city: 'Chennai',
     category: 'Conference',
     startsAt: new Date('2027-03-13T10:00:00+05:30'),
     ticketPriceMinor: 99900,
@@ -68,6 +76,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO07',
     name: 'Postgres Performance Clinic',
     venue: 'Guindy Tech Centre, Chennai',
+    city: 'Chennai',
     category: 'Workshop',
     startsAt: new Date('2027-03-21T10:30:00+05:30'),
     ticketPriceMinor: 79900,
@@ -77,6 +86,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO08',
     name: 'Full-Stack Pune Conf',
     venue: 'Hinjewadi Phase 2, Pune',
+    city: 'Pune',
     category: 'Conference',
     startsAt: new Date('2027-04-03T09:30:00+05:30'),
     ticketPriceMinor: 129900,
@@ -86,6 +96,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO09',
     name: 'Security & Auth Lightning Talks',
     venue: 'Baner Studio Loft, Pune',
+    city: 'Pune',
     category: 'Lightning Talks',
     startsAt: new Date('2027-04-10T18:30:00+05:30'),
     ticketPriceMinor: 0,
@@ -95,6 +106,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO10',
     name: 'Frontend Architecture Panel',
     venue: 'Lower Parel Makerspace, Mumbai',
+    city: 'Mumbai',
     category: 'Panel',
     startsAt: new Date('2027-04-17T16:00:00+05:30'),
     ticketPriceMinor: 59900,
@@ -104,6 +116,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO11',
     name: 'Node.js Internals Summit 2026',
     venue: 'Bandra Kurla Complex, Mumbai',
+    city: 'Mumbai',
     category: 'Conference',
     startsAt: new Date('2026-10-17T10:00:00+05:30'),
     ticketPriceMinor: 119900,
@@ -113,6 +126,7 @@ const DEMO_EVENTS = [
     eventCode: 'EVT-DEMO12',
     name: 'Open Source Weekend 2026',
     venue: 'Church Street Studio, Bengaluru',
+    city: 'Bangalore',
     category: 'Hackathon',
     startsAt: new Date('2026-08-22T09:00:00+05:30'),
     ticketPriceMinor: 0,
@@ -148,7 +162,9 @@ async function main(): Promise<void> {
       if (!demoUser) {
         const passwordHash = await hashPassword(DEMO_USER_PASSWORD);
         demoUser = await createUser(client, {
+          name: DEMO_USER_NAME,
           email: DEMO_USER_EMAIL,
+          city: DEMO_USER_CITY,
           passwordHash,
         });
         userCreated = true;

@@ -20,6 +20,7 @@ function eventInput(overrides: Partial<CreateEventInput> = {}): CreateEventInput
     eventCode: 'EVT-001',
     name: 'Test Event',
     venue: 'Test Venue',
+    city: 'Bangalore',
     category: 'Music',
     startsAt: new Date(Date.now() + 86_400_000),
     ticketPriceMinor: 50000,
@@ -30,7 +31,9 @@ function eventInput(overrides: Partial<CreateEventInput> = {}): CreateEventInput
 
 async function createFixtures(options: { startsAt?: Date } = {}) {
   const user = await createUser(pool, {
+    name: 'Booker',
     email: 'booker@example.com',
+    city: 'Bangalore',
     passwordHash: 'argon2-hash',
   });
   const event = await createEvent(
@@ -110,7 +113,9 @@ describe('findBookingByIdForUser', () => {
   it('returns null for another user booking', async () => {
     const { user, event } = await createFixtures();
     const otherUser = await createUser(pool, {
+      name: 'Other User',
       email: 'other@example.com',
+      city: 'Pune',
       passwordHash: 'argon2-hash',
     });
     const booking = await createBooking(pool, {
@@ -136,7 +141,9 @@ describe('listBookingsByUser', () => {
   it('returns only the user bookings with event details, newest first', async () => {
     const { user, event } = await createFixtures();
     const otherUser = await createUser(pool, {
+      name: 'Other User',
       email: 'other@example.com',
+      city: 'Pune',
       passwordHash: 'argon2-hash',
     });
     const secondEvent = await createEvent(
@@ -145,6 +152,7 @@ describe('listBookingsByUser', () => {
         eventCode: 'EVT-002',
         name: 'Second Event',
         venue: 'Second Venue',
+        city: 'Mumbai',
         category: 'Comedy',
         startsAt: new Date(Date.now() + 2 * 86_400_000),
         ticketPriceMinor: 30000,
@@ -194,6 +202,7 @@ describe('listBookingsByUser', () => {
         eventCode: 'EVT-002',
         name: 'Second Event',
         venue: 'Second Venue',
+        city: 'Mumbai',
         category: 'Comedy',
         startsAt: secondEvent.startsAt,
       },
@@ -232,7 +241,9 @@ describe('cancelBooking', () => {
   it('does not cancel another user booking', async () => {
     const { user, event } = await createFixtures();
     const otherUser = await createUser(pool, {
+      name: 'Other User',
       email: 'other@example.com',
+      city: 'Pune',
       passwordHash: 'argon2-hash',
     });
     const booking = await createBooking(pool, {

@@ -15,6 +15,13 @@ export type AuthConfig = {
   jwtTtlSeconds: number;
 };
 
+export type RegisterCredentials = {
+  name: string;
+  email: string;
+  city: string;
+  password: string;
+};
+
 export type AuthCredentials = {
   email: string;
   password: string;
@@ -22,7 +29,9 @@ export type AuthCredentials = {
 
 export type PublicUser = {
   id: string;
+  name: string;
   email: string;
+  city: string;
   role: UserRole;
   createdAt: Date;
 };
@@ -34,7 +43,7 @@ export type AuthResult = {
 
 export async function registerUser(
   db: Queryable,
-  credentials: AuthCredentials,
+  credentials: RegisterCredentials,
   config: AuthConfig,
 ): Promise<AuthResult> {
   const passwordHash = await hashPassword(credentials.password);
@@ -43,7 +52,9 @@ export async function registerUser(
 
   try {
     user = await createUser(db, {
+      name: credentials.name,
       email: credentials.email,
+      city: credentials.city,
       passwordHash,
     });
   } catch (error) {
@@ -87,7 +98,9 @@ export async function loginUser(
 export function toPublicUser(user: User): PublicUser {
   return {
     id: user.id,
+    name: user.name,
     email: user.email,
+    city: user.city,
     role: user.role,
     createdAt: user.createdAt,
   };

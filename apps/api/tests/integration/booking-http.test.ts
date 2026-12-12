@@ -44,6 +44,7 @@ async function createEvent(adminCookie: string): Promise<string> {
   const response = await request(app).post('/api/events').set('Cookie', adminCookie).send({
     name: 'Booking Concert',
     venue: 'City Hall',
+    city: 'Bangalore',
     category: 'Music',
     startsAt: '2031-05-01T19:00:00.000Z',
     ticketPriceMinor: 5000,
@@ -56,11 +57,15 @@ async function createEvent(adminCookie: string): Promise<string> {
 beforeEach(async () => {
   await seedAdmin(pool, { email: 'admin@example.com', password: 'strong-password' });
   await request(app).post('/api/auth/register').send({
+    name: 'Booker User',
     email: 'booker@example.com',
+    city: 'Bangalore',
     password: 'password123',
   });
   await request(app).post('/api/auth/register').send({
+    name: 'Other User',
     email: 'other@example.com',
+    city: 'Pune',
     password: 'password123',
   });
 });

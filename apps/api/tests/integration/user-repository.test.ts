@@ -26,14 +26,18 @@ afterAll(async () => {
 });
 
 describe('createUser', () => {
-  it('inserts a user with the default role', async () => {
+  it('inserts a user with name, city and the default role', async () => {
     const user = await createUser(pool, {
+      name: '  Aarav Sharma  ',
       email: 'user@example.com',
+      city: '  Bangalore  ',
       passwordHash: 'argon2-hash',
     });
 
     expect(user).toMatchObject({
+      name: 'Aarav Sharma',
       email: 'user@example.com',
+      city: 'Bangalore',
       passwordHash: 'argon2-hash',
       role: 'user',
     });
@@ -43,13 +47,17 @@ describe('createUser', () => {
 
   it('rejects a duplicate email', async () => {
     await createUser(pool, {
+      name: 'First User',
       email: 'duplicate@example.com',
+      city: 'Bangalore',
       passwordHash: 'first-hash',
     });
 
     await expect(
       createUser(pool, {
+        name: 'Second User',
         email: 'duplicate@example.com',
+        city: 'Pune',
         passwordHash: 'second-hash',
       }),
     ).rejects.toBeInstanceOf(DuplicateEmailError);
@@ -57,7 +65,9 @@ describe('createUser', () => {
 
   it('normalizes email addresses before storing and looking up', async () => {
     const user = await createUser(pool, {
+      name: 'Mixed User',
       email: '  Mixed@Example.COM  ',
+      city: 'Hyderabad',
       passwordHash: 'argon2-hash',
     });
 
@@ -67,13 +77,17 @@ describe('createUser', () => {
 
   it('treats email addresses case-insensitively for duplicates', async () => {
     await createUser(pool, {
+      name: 'Case User',
       email: 'Case@Example.com',
+      city: 'Chennai',
       passwordHash: 'first-hash',
     });
 
     await expect(
       createUser(pool, {
+        name: 'Case User Two',
         email: 'case@example.COM',
+        city: 'Mumbai',
         passwordHash: 'second-hash',
       }),
     ).rejects.toBeInstanceOf(DuplicateEmailError);
@@ -81,13 +95,17 @@ describe('createUser', () => {
 
   it('leaves the original user unchanged when a duplicate is rejected', async () => {
     const original = await createUser(pool, {
+      name: 'Original User',
       email: 'unchanged@example.com',
+      city: 'Bangalore',
       passwordHash: 'first-hash',
     });
 
     await expect(
       createUser(pool, {
+        name: 'Duplicate User',
         email: 'unchanged@example.com',
+        city: 'Pune',
         passwordHash: 'second-hash',
       }),
     ).rejects.toBeInstanceOf(DuplicateEmailError);
@@ -102,12 +120,16 @@ describe('createUser', () => {
 describe('createAdmin', () => {
   it('inserts a user with the admin role', async () => {
     const user = await createAdmin(pool, {
+      name: 'Event Admin',
       email: '  Admin@Example.COM ',
+      city: 'Bangalore',
       passwordHash: 'argon2-hash',
     });
 
     expect(user).toMatchObject({
+      name: 'Event Admin',
       email: 'admin@example.com',
+      city: 'Bangalore',
       passwordHash: 'argon2-hash',
       role: 'admin',
     });
@@ -117,7 +139,9 @@ describe('createAdmin', () => {
 describe('findUserByEmail', () => {
   it('returns the matching user', async () => {
     const created = await createUser(pool, {
+      name: 'Find Email',
       email: 'find-by-email@example.com',
+      city: 'Mumbai',
       passwordHash: 'argon2-hash',
     });
 
@@ -132,7 +156,9 @@ describe('findUserByEmail', () => {
 describe('findUserById', () => {
   it('returns the matching user', async () => {
     const created = await createUser(pool, {
+      name: 'Find Id',
       email: 'find-by-id@example.com',
+      city: 'Pune',
       passwordHash: 'argon2-hash',
     });
 

@@ -4,6 +4,7 @@ import type { EventSearchFilters } from '../repositories/event-repository.js';
 
 const nameSchema = z.string().trim().min(1).max(200);
 const venueSchema = z.string().trim().min(1).max(200);
+const citySchema = z.string().trim().min(1).max(100);
 const categorySchema = z.string().trim().min(1).max(100);
 const startsAtSchema = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
 const nonNegativeIntegerSchema = z.number().int().min(0);
@@ -19,6 +20,7 @@ const nonNegativeIntegerQuerySchema = z
 export const createEventSchema = z.strictObject({
   name: nameSchema,
   venue: venueSchema,
+  city: citySchema,
   category: categorySchema,
   startsAt: startsAtSchema,
   ticketPriceMinor: nonNegativeIntegerSchema,
@@ -28,9 +30,14 @@ export const createEventSchema = z.strictObject({
 export const updateEventSchema = z.strictObject({
   name: nameSchema,
   venue: venueSchema,
+  city: citySchema,
   category: categorySchema,
   startsAt: startsAtSchema,
   ticketPriceMinor: nonNegativeIntegerSchema,
+});
+
+export const listEventsQuerySchema = z.strictObject({
+  city: citySchema.optional(),
 });
 
 export const addSeatsSchema = z.strictObject({
@@ -49,6 +56,7 @@ export const searchEventsQuerySchema = z
   .strictObject({
     name: nameSchema.optional(),
     venue: venueSchema.optional(),
+    city: citySchema.optional(),
     category: categorySchema.optional(),
     startsAfter: startsAtSchema.optional(),
     startsBefore: startsAtSchema.optional(),
@@ -85,6 +93,7 @@ export const searchEventsQuerySchema = z
 
     if (value.name !== undefined) filters.name = value.name;
     if (value.venue !== undefined) filters.venue = value.venue;
+    if (value.city !== undefined) filters.city = value.city;
     if (value.category !== undefined) filters.category = value.category;
     if (value.startsAfter !== undefined) filters.startsAfter = value.startsAfter;
     if (value.startsBefore !== undefined) filters.startsBefore = value.startsBefore;

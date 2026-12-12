@@ -27,16 +27,30 @@ afterAll(async () => {
 });
 
 describe('registerUser', () => {
-  it('creates a user with a hashed password and returns a token', async () => {
+  it('creates a user with name, city, a hashed password and returns a token', async () => {
     const result = await registerUser(
       pool,
-      { email: 'User@Example.com', password: 'password123' },
+      {
+        name: 'Aarav Sharma',
+        email: 'User@Example.com',
+        city: 'Bangalore',
+        password: 'password123',
+      },
       config,
     );
 
-    expect(Object.keys(result.user).sort()).toEqual(['createdAt', 'email', 'id', 'role']);
+    expect(Object.keys(result.user).sort()).toEqual([
+      'city',
+      'createdAt',
+      'email',
+      'id',
+      'name',
+      'role',
+    ]);
     expect(result.user).toMatchObject({
+      name: 'Aarav Sharma',
       email: 'user@example.com',
+      city: 'Bangalore',
       role: 'user',
     });
     await expect(verifyAuthToken(result.token, config.jwtSecret)).resolves.toEqual({
@@ -55,10 +69,28 @@ describe('registerUser', () => {
   });
 
   it('rejects a duplicate email regardless of case', async () => {
-    await registerUser(pool, { email: 'duplicate@example.com', password: 'password123' }, config);
+    await registerUser(
+      pool,
+      {
+        name: 'First',
+        email: 'duplicate@example.com',
+        city: 'Bangalore',
+        password: 'password123',
+      },
+      config,
+    );
 
     await expect(
-      registerUser(pool, { email: 'DUPLICATE@example.com', password: 'password456' }, config),
+      registerUser(
+        pool,
+        {
+          name: 'Second',
+          email: 'DUPLICATE@example.com',
+          city: 'Pune',
+          password: 'password456',
+        },
+        config,
+      ),
     ).rejects.toMatchObject({
       statusCode: 409,
       code: 'EMAIL_ALREADY_REGISTERED',
@@ -70,7 +102,12 @@ describe('loginUser', () => {
   it('returns the user and a token for valid credentials', async () => {
     const registered = await registerUser(
       pool,
-      { email: 'login@example.com', password: 'password123' },
+      {
+        name: 'Login User',
+        email: 'login@example.com',
+        city: 'Hyderabad',
+        password: 'password123',
+      },
       config,
     );
 
@@ -88,7 +125,16 @@ describe('loginUser', () => {
   });
 
   it('rejects an incorrect password', async () => {
-    await registerUser(pool, { email: 'login@example.com', password: 'password123' }, config);
+    await registerUser(
+      pool,
+      {
+        name: 'Login User',
+        email: 'login@example.com',
+        city: 'Hyderabad',
+        password: 'password123',
+      },
+      config,
+    );
 
     await expect(
       loginUser(pool, { email: 'login@example.com', password: 'wrong-password' }, config),

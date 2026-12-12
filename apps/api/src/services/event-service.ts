@@ -8,6 +8,7 @@ import type { Queryable } from '../storage/db.js';
 export type CreateEventInput = {
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: Date;
   ticketPriceMinor: number;
@@ -17,6 +18,7 @@ export type CreateEventInput = {
 export type UpdateEventInput = {
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: Date;
   ticketPriceMinor: number;
@@ -43,8 +45,8 @@ export async function createEvent(db: Queryable, input: CreateEventInput): Promi
   throw new Error('Failed to generate a unique event code.');
 }
 
-export async function listUpcomingEvents(db: Queryable): Promise<Event[]> {
-  return eventRepository.listUpcomingEvents(db);
+export async function listUpcomingEvents(db: Queryable, city?: string): Promise<Event[]> {
+  return eventRepository.listUpcomingEvents(db, city);
 }
 
 export async function searchEvents(

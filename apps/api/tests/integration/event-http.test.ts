@@ -49,7 +49,9 @@ async function loginAsAdmin(): Promise<string> {
 
 async function loginAsUser(): Promise<string> {
   const response = await request(app).post('/api/auth/register').send({
+    name: 'Regular User',
     email: 'user@example.com',
+    city: 'Bangalore',
     password: 'password123',
   });
 
@@ -59,6 +61,7 @@ async function loginAsUser(): Promise<string> {
 const eventInput = {
   name: 'Assessment Concert',
   venue: 'City Hall',
+  city: 'Bangalore',
   category: 'Music',
   startsAt: '2031-05-01T19:00:00.000Z',
   ticketPriceMinor: 5000,
@@ -89,10 +92,24 @@ describe('GET /api/events', () => {
       created.body.event.id,
     );
   });
+
+  it('filters upcoming events by city when city query parameter is provided', async () => {
+    const admin = await loginAsAdmin();
+    const user = await loginAsUser();
+    const blr = await createEvent(admin, { ...eventInput, name: 'BLR Conf', city: 'Bangalore' });
+    await createEvent(admin, { ...eventInput, name: 'HYD Conf', city: 'Hyderabad' });
+
+    const response = await request(app).get('/api/events?city=Bangalore').set('Cookie', user);
+
+    expect(response.status).toBe(200);
+    expect(response.body.events.map((event: { id: string }) => event.id)).toEqual([
+      blr.body.event.id,
+    ]);
+  });
 });
 
 describe('POST /api/events', () => {
-  it('allows an admin to create an event with a generated code', async () => {
+  it('allows an admin to create an event with a generated code and city', async () => {
     const cookie = await loginAsAdmin();
     const response = await createEvent(cookie);
 
@@ -100,6 +117,7 @@ describe('POST /api/events', () => {
     expect(response.body.event).toMatchObject({
       eventCode: expect.stringMatching(/^EVT-[0-9A-F]{10}$/),
       name: 'Assessment Concert',
+      city: 'Bangalore',
       availableSeats: 20,
     });
   });
@@ -124,7 +142,10 @@ describe('event search and administration', () => {
     await createEvent(admin);
 
     const response = await request(app)
-      .get('/api/events/search?name=assessment&minPriceMinor=1000&maxPriceMinor=7000')
+      .get('/api/events/search?name=assessment&city=bangalore&minPriceMinor=1000&maxPriceMinor=7000')
+      .set('Cookie', user);
+    const otherCity = await request(app)
+      .get('/api/events/search?city=mumbai')
       .set('Cookie', user);
     const invalid = await request(app)
       .get('/api/events/search?minPriceMinor=9000&maxPriceMinor=1000')
@@ -132,6 +153,8 @@ describe('event search and administration', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.events).toHaveLength(1);
+    expect(otherCity.status).toBe(200);
+    expect(otherCity.body.events).toHaveLength(0);
     expect(invalid.status).toBe(400);
   });
 
@@ -144,6 +167,7 @@ describe('event search and administration', () => {
       .send({
         name: 'Updated Concert',
         venue: eventInput.venue,
+        city: 'Pune',
         category: eventInput.category,
         startsAt: eventInput.startsAt,
         ticketPriceMinor: eventInput.ticketPriceMinor,
@@ -153,7 +177,9 @@ describe('event search and administration', () => {
       .set('Cookie', admin)
       .send({ seats: 5 });
     const booker = await createUser(pool, {
+      name: 'Booker',
       email: 'booker@example.com',
+      city: 'Bangalore',
       passwordHash: 'test-hash',
     });
     await createBooking(pool, {
@@ -168,6 +194,7 @@ describe('event search and administration', () => {
 
     expect(update.status).toBe(200);
     expect(update.body.event.name).toBe('Updated Concert');
+    expect(update.body.event.city).toBe('Pune');
     expect(addSeats.body.event.availableSeats).toBe(25);
     expect(deletion.status).toBe(409);
     expect(deletion.body.error.code).toBe('EVENT_HAS_BOOKINGS');
