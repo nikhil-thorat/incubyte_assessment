@@ -68,7 +68,10 @@ const eventInput = {
   availableSeats: 20,
 };
 
-async function createEvent(cookie: string, input = eventInput) {
+async function createEvent(
+  cookie: string,
+  input: typeof eventInput & { description?: string } = eventInput,
+) {
   return request(app).post('/api/events').set('Cookie', cookie).send(input);
 }
 
@@ -105,6 +108,33 @@ describe('GET /api/events', () => {
     expect(response.body.events.map((event: { id: string }) => event.id)).toEqual([
       blr.body.event.id,
     ]);
+  });
+  it('returns a single event with its markdown description via GET /api/events/:id', async () => {
+    const admin = await loginAsAdmin();
+    const user = await loginAsUser();
+    const created = await createEvent(admin, {
+      ...eventInput,
+      description: '## Overview\n\nLive talks and workshops.',
+    });
+
+    const found = await request(app)
+      .get(`/api/events/${created.body.event.id}`)
+      .set('Cookie', user);
+    const missing = await request(app)
+      .get('/api/events/00000000-0000-4000-8000-000000000000')
+      .set('Cookie', user);
+    const invalid = await request(app)
+      .get('/api/events/not-a-uuid')
+      .set('Cookie', user);
+
+    expect(found.status).toBe(200);
+    expect(found.body.event).toMatchObject({
+      id: created.body.event.id,
+      name: 'Assessment Concert',
+      description: '## Overview\n\nLive talks and workshops.',
+    });
+    expect(missing.status).toBe(404);
+    expect(invalid.status).toBe(400);
   });
 });
 
@@ -169,6 +199,7 @@ describe('event search and administration', () => {
         venue: eventInput.venue,
         city: 'Pune',
         category: eventInput.category,
+        description: '## Updated agenda\n\n- Session 1',
         startsAt: eventInput.startsAt,
         ticketPriceMinor: eventInput.ticketPriceMinor,
       });
@@ -195,6 +226,7 @@ describe('event search and administration', () => {
     expect(update.status).toBe(200);
     expect(update.body.event.name).toBe('Updated Concert');
     expect(update.body.event.city).toBe('Pune');
+    expect(update.body.event.description).toBe('## Updated agenda\n\n- Session 1');
     expect(addSeats.body.event.availableSeats).toBe(25);
     expect(deletion.status).toBe(409);
     expect(deletion.body.error.code).toBe('EVENT_HAS_BOOKINGS');

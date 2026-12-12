@@ -8,6 +8,7 @@ export type Event = {
   venue: string;
   city: string;
   category: string;
+  description: string;
   startsAt: Date;
   ticketPriceMinor: number;
   availableSeats: number;
@@ -21,6 +22,7 @@ export type CreateEventInput = {
   venue: string;
   city: string;
   category: string;
+  description?: string;
   startsAt: Date;
   ticketPriceMinor: number;
   availableSeats: number;
@@ -31,6 +33,7 @@ export type UpdateEventInput = {
   venue: string;
   city: string;
   category: string;
+  description?: string;
   startsAt: Date;
   ticketPriceMinor: number;
 };
@@ -72,6 +75,7 @@ type EventRow = {
   venue: string;
   city: string;
   category: string;
+  description: string;
   starts_at: Date;
   ticket_price_minor: number;
   available_seats: number;
@@ -80,13 +84,13 @@ type EventRow = {
 };
 
 const eventColumns =
-  'id, event_code, name, venue, city, category, starts_at, ticket_price_minor, available_seats, created_at, updated_at';
+  'id, event_code, name, venue, city, category, description, starts_at, ticket_price_minor, available_seats, created_at, updated_at';
 
 export async function createEvent(db: Queryable, input: CreateEventInput): Promise<Event> {
   try {
     const result = await db.query<EventRow>(
-      `INSERT INTO events (event_code, name, venue, city, category, starts_at, ticket_price_minor, available_seats)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO events (event_code, name, venue, city, category, description, starts_at, ticket_price_minor, available_seats)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING ${eventColumns}`,
       [
         input.eventCode,
@@ -94,6 +98,7 @@ export async function createEvent(db: Queryable, input: CreateEventInput): Promi
         input.venue,
         input.city,
         input.category,
+        input.description ?? '',
         input.startsAt,
         input.ticketPriceMinor,
         input.availableSeats,
@@ -127,12 +132,22 @@ export async function updateEvent(
             venue = $2,
             city = $3,
             category = $4,
-            starts_at = $5,
-            ticket_price_minor = $6,
+            description = COALESCE($5, description),
+            starts_at = $6,
+            ticket_price_minor = $7,
             updated_at = CURRENT_TIMESTAMP
-      WHERE id = $7
+      WHERE id = $8
       RETURNING ${eventColumns}`,
-    [input.name, input.venue, input.city, input.category, input.startsAt, input.ticketPriceMinor, id],
+    [
+      input.name,
+      input.venue,
+      input.city,
+      input.category,
+      input.description ?? null,
+      input.startsAt,
+      input.ticketPriceMinor,
+      id,
+    ],
   );
 
   const row = result.rows[0];
@@ -305,6 +320,7 @@ function toEvent(row: EventRow): Event {
     venue: row.venue,
     city: row.city,
     category: row.category,
+    description: row.description,
     startsAt: row.starts_at,
     ticketPriceMinor: row.ticket_price_minor,
     availableSeats: row.available_seats,

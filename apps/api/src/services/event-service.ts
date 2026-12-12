@@ -10,6 +10,7 @@ export type CreateEventInput = {
   venue: string;
   city: string;
   category: string;
+  description?: string;
   startsAt: Date;
   ticketPriceMinor: number;
   availableSeats: number;
@@ -20,6 +21,7 @@ export type UpdateEventInput = {
   venue: string;
   city: string;
   category: string;
+  description?: string;
   startsAt: Date;
   ticketPriceMinor: number;
 };

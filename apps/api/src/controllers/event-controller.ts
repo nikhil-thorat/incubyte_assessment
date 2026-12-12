@@ -7,6 +7,7 @@ import {
   addSeats as addEventSeats,
   createEvent,
   deleteEvent,
+  getEvent,
   listUpcomingEvents,
   searchEvents,
   updateEvent,
@@ -24,6 +25,7 @@ import {
 
 export type EventController = {
   list: RequestHandler;
+  get: RequestHandler;
   search: RequestHandler;
   create: RequestHandler;
   update: RequestHandler;
@@ -38,6 +40,12 @@ export function createEventController(db: Pool): EventController {
       const { city } = parseWith(listEventsQuerySchema, request.query);
       const events = await listUpcomingEvents(db, city);
       response.status(200).json({ events });
+    },
+
+    get: async (request, response) => {
+      const { id } = parseWith(eventIdParamsSchema, request.params);
+      const event = await getEvent(db, id);
+      response.status(200).json({ event });
     },
 
     search: async (request, response) => {
