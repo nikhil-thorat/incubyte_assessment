@@ -1,5 +1,7 @@
 import type { RequestHandler } from 'express';
+import type { Pool } from 'pg';
 
+import { UnauthorizedError } from '../errors/app-error.js';
 import { parseWith } from '../http/validation.js';
 import {
   addSeats as addEventSeats,
@@ -9,9 +11,10 @@ import {
   searchEvents,
   updateEvent,
 } from '../services/event-service.js';
-import type { Queryable } from '../storage/db.js';
+import { bookTickets } from '../services/booking-service.js';
 import {
   addSeatsSchema,
+  bookTicketsSchema,
   createEventSchema,
   eventIdParamsSchema,
   searchEventsQuerySchema,
@@ -25,9 +28,10 @@ export type EventController = {
   update: RequestHandler;
   remove: RequestHandler;
   addSeats: RequestHandler;
+  book: RequestHandler;
 };
 
-export function createEventController(db: Queryable): EventController {
+export function createEventController(db: Pool): EventController {
   return {
     list: async (_request, response) => {
       const events = await listUpcomingEvents(db);
@@ -64,6 +68,20 @@ export function createEventController(db: Queryable): EventController {
       const { seats } = parseWith(addSeatsSchema, request.body);
       const event = await addEventSeats(db, id, seats);
       response.status(200).json({ event });
+    },
+
+    book: async (request, response) => {
+      if (!request.user) throw new UnauthorizedError();
+
+      const { id } = parseWith(eventIdParamsSchema, request.params);
+      const { tickets } = parseWith(bookTicketsSchema, request.body);
+      const booking = await bookTickets(db, {
+        userId: request.user.id,
+        eventId: id,
+        tickets,
+      });
+
+      response.status(201).json({ booking });
     },
   };
 }

@@ -1,14 +1,14 @@
 import { Router } from 'express';
+import type { Pool } from 'pg';
 
 import { createEventController } from '../controllers/event-controller.js';
 import { authenticate } from '../middleware/authenticate.js';
 import { requireAdmin } from '../middleware/require-role.js';
 import type { AuthCookieConfig } from '../http/cookies.js';
 import type { AuthConfig } from '../services/auth-service.js';
-import type { Queryable } from '../storage/db.js';
 
 type EventRouterDependencies = {
-  db: Queryable;
+  db: Pool;
   authConfig: AuthConfig;
   cookie: AuthCookieConfig;
 };
@@ -29,6 +29,7 @@ export function createEventRouter(dependencies: EventRouterDependencies): Router
   router.put('/:id', requireAdmin, controller.update);
   router.delete('/:id', requireAdmin, controller.remove);
   router.post('/:id/add-seats', requireAdmin, controller.addSeats);
+  router.post('/:id/book', controller.book);
 
   return router;
 }

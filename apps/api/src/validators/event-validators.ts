@@ -37,6 +37,10 @@ export const addSeatsSchema = z.strictObject({
   seats: positiveIntegerSchema,
 });
 
+export const bookTicketsSchema = z.strictObject({
+  tickets: positiveIntegerSchema,
+});
+
 export const eventIdParamsSchema = z.strictObject({
   id: z.uuid(),
 });

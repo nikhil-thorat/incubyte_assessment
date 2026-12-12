@@ -1,13 +1,14 @@
 import { Router } from 'express';
+import type { Pool } from 'pg';
 
 import type { AuthCookieConfig } from '../http/cookies.js';
 import type { AuthConfig } from '../services/auth-service.js';
-import type { Queryable } from '../storage/db.js';
 import { createAuthRouter } from './auth-routes.js';
 import { createEventRouter } from './event-routes.js';
+import { createBookingRouter } from './booking-routes.js';
 
 export type ApiRouterDependencies = {
-  db: Queryable;
+  db: Pool;
   authConfig: AuthConfig;
   cookie: AuthCookieConfig;
 };
@@ -17,6 +18,7 @@ export function createApiRouter(dependencies: ApiRouterDependencies): Router {
 
   router.use('/auth', createAuthRouter(dependencies));
   router.use('/events', createEventRouter(dependencies));
+  router.use('/bookings', createBookingRouter(dependencies));
 
   return router;
 }
