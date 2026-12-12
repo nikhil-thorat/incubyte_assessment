@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "db:migrate": "tsx src/scripts/migrate.ts up",
+    "db:migrate:down": "tsx src/scripts/migrate.ts down 1",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

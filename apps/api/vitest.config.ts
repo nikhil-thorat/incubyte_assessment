@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    setupFiles: ['tests/setup/load-env.ts'],
     fileParallelism: false,
     coverage: {
       provider: 'v8',
