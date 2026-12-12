@@ -34,12 +34,20 @@ type UserRow = {
 const userColumns = 'id, email, password_hash, role, created_at';
 
 export async function createUser(db: Queryable, input: CreateUserInput): Promise<User> {
+  return insertUser(db, input, 'user');
+}
+
+export async function createAdmin(db: Queryable, input: CreateUserInput): Promise<User> {
+  return insertUser(db, input, 'admin');
+}
+
+async function insertUser(db: Queryable, input: CreateUserInput, role: UserRole): Promise<User> {
   try {
     const result = await db.query<UserRow>(
-      `INSERT INTO users (email, password_hash)
-       VALUES ($1, $2)
+      `INSERT INTO users (email, password_hash, role)
+       VALUES ($1, $2, $3)
        RETURNING ${userColumns}`,
-      [normalizeEmail(input.email), input.passwordHash],
+      [normalizeEmail(input.email), input.passwordHash, role],
     );
 
     const row = result.rows[0];

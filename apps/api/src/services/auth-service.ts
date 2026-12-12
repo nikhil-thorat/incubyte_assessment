@@ -84,7 +84,7 @@ export async function loginUser(
   return { user: toPublicUser(user), token };
 }
 
-function toPublicUser(user: User): PublicUser {
+export function toPublicUser(user: User): PublicUser {
   return {
     id: user.id,
     email: user.email,

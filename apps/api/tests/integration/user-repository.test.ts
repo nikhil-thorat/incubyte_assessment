@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   DuplicateEmailError,
+  createAdmin,
   createUser,
   findUserByEmail,
   findUserById,
@@ -94,6 +95,21 @@ describe('createUser', () => {
     await expect(findUserByEmail(pool, 'unchanged@example.com')).resolves.toMatchObject({
       id: original.id,
       passwordHash: 'first-hash',
+    });
+  });
+});
+
+describe('createAdmin', () => {
+  it('inserts a user with the admin role', async () => {
+    const user = await createAdmin(pool, {
+      email: '  Admin@Example.COM ',
+      passwordHash: 'argon2-hash',
+    });
+
+    expect(user).toMatchObject({
+      email: 'admin@example.com',
+      passwordHash: 'argon2-hash',
+      role: 'admin',
     });
   });
 });
