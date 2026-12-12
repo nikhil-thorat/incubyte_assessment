@@ -3,19 +3,28 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Check, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { ApiError } from '@/lib/api';
-import { login, register } from '@/lib/auth';
+import { POPULAR_CITIES, login, register } from '@/lib/auth';
 import { useAuth } from '@/components/auth-provider';
 
 type AuthMode = 'login' | 'register';
-type FieldErrors = Partial<Record<'email' | 'password', string>>;
+type FieldErrors = Partial<Record<'name' | 'email' | 'city' | 'password', string>>;
+
+export interface AuthLiveDraft {
+  name: string;
+  email: string;
+  city: string;
+  step: 1 | 2;
+  completed: boolean;
+}
 
 interface AuthFormProps {
   mode: AuthMode;
+  onDraftChange?: (draft: AuthLiveDraft) => void;
 }
 
-function validate(email: string, password: string, mode: AuthMode): FieldErrors {
+function validateStepOne(email: string, password: string, mode: AuthMode): FieldErrors {
   const errors: FieldErrors = {};
 
   if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
@@ -33,11 +42,32 @@ function validate(email: string, password: string, mode: AuthMode): FieldErrors 
   return errors;
 }
 
-export default function AuthForm({ mode }: AuthFormProps) {
+function validateStepTwo(name: string, city: string): FieldErrors {
+  const errors: FieldErrors = {};
+
+  if (!name.trim()) {
+    errors.name = 'Enter your name.';
+  } else if (name.trim().length > 120) {
+    errors.name = 'Name must be 120 characters or fewer.';
+  }
+
+  if (!city.trim()) {
+    errors.city = 'Enter your city so we can recommend local events.';
+  } else if (city.trim().length > 100) {
+    errors.city = 'City must be 100 characters or fewer.';
+  }
+
+  return errors;
+}
+
+export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
   const isRegister = mode === 'register';
   const router = useRouter();
   const { setUser } = useAuth();
+  const [step, setStep] = useState<1 | 2>(1);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [city, setCity] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState('');
@@ -45,22 +75,62 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  function emitDraft(next: Partial<AuthLiveDraft>) {
+    onDraftChange?.({
+      name: next.name ?? name,
+      email: next.email ?? email,
+      city: next.city ?? city,
+      step: next.step ?? step,
+      completed: next.completed ?? Boolean(notice),
+    });
+  }
+
+  function handleContinueStep() {
+    setApiError('');
+    const stepOneErrors = validateStepOne(email, password, mode);
+    setErrors(stepOneErrors);
+    if (Object.keys(stepOneErrors).length > 0) return;
+
+    setStep(2);
+    emitDraft({ step: 2 });
+  }
+
+  function handleBackStep() {
+    setApiError('');
+    setStep(1);
+    emitDraft({ step: 1 });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice('');
     setApiError('');
 
-    const nextErrors = validate(email, password, mode);
+    if (isRegister && step === 1) {
+      handleContinueStep();
+      return;
+    }
+
+    const nextErrors = isRegister
+      ? { ...validateStepOne(email, password, mode), ...validateStepTwo(name, city) }
+      : validateStepOne(email, password, mode);
+
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     setIsSubmitting(true);
     try {
       const user = isRegister
-        ? await register(email.trim(), password)
+        ? await register({
+            name: name.trim(),
+            email: email.trim(),
+            city: city.trim(),
+            password,
+          })
         : await login(email.trim(), password);
       setUser(user);
       setNotice(isRegister ? 'Account created.' : 'Signed in.');
+      emitDraft({ name: user.name, email: user.email, city: user.city, completed: true });
       router.push('/events');
       router.refresh();
     } catch (cause) {
@@ -77,13 +147,34 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <section className="auth-panel" aria-labelledby="auth-heading">
       <div className="auth-heading-block">
-        <h1 id="auth-heading">{isRegister ? 'Get your badge' : 'Welcome back'}</h1>
+        <h1 id="auth-heading">
+          {isRegister
+            ? step === 1
+              ? 'Get your badge'
+              : 'Personalize your pass'
+            : 'Welcome back'}
+        </h1>
         <p>
           {isRegister
-            ? 'Create an Event++ account to browse tech conferences and book seats.'
+            ? step === 1
+              ? 'Start with your email and password to secure your Event++ account.'
+              : 'Add your name and city to print your pass and unlock local event picks.'
             : 'Sign in to explore the lineup and manage your bookings.'}
         </p>
       </div>
+
+      {isRegister && !notice && (
+        <ol className="auth-stepper" aria-label="Registration steps">
+          <li data-state={step === 1 ? 'current' : 'done'}>
+            <span className="step-index">{step > 1 ? <Check size={12} aria-hidden="true" /> : '1'}</span>
+            <span>Credentials</span>
+          </li>
+          <li data-state={step === 2 ? 'current' : 'upcoming'}>
+            <span className="step-index">2</span>
+            <span>Your pass</span>
+          </li>
+        </ol>
+      )}
 
       {notice ? (
         <div className="auth-success" role="status">
@@ -97,64 +188,153 @@ export default function AuthForm({ mode }: AuthFormProps) {
         </div>
       ) : (
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <div className="field-group">
-            <label htmlFor="email">Email address</label>
-            <input
-              autoComplete="email"
-              id="email"
-              name="email"
-              type="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setErrors((current) => ({ ...current, email: undefined }));
-              }}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'email-error' : undefined}
-              required
-            />
-            {errors.email && (
-              <span className="field-error" id="email-error">
-                {errors.email}
-              </span>
-            )}
-          </div>
+          {(!isRegister || step === 1) && (
+            <>
+              <div className="field-group">
+                <label htmlFor="email">Email address</label>
+                <input
+                  autoComplete="email"
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="you@domain.com"
+                  value={email}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setEmail(value);
+                    setErrors((current) => ({ ...current, email: undefined }));
+                    emitDraft({ email: value });
+                  }}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
+                  required
+                />
+                {errors.email && (
+                  <span className="field-error" id="email-error">
+                    {errors.email}
+                  </span>
+                )}
+              </div>
 
-          <div className="field-group">
-            <label htmlFor="password">Password</label>
-            <div className="password-field">
-              <input
-                autoComplete={isRegister ? 'new-password' : 'current-password'}
-                id="password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  setErrors((current) => ({ ...current, password: undefined }));
-                }}
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={errors.password ? 'password-error' : 'password-hint'}
-                required
-              />
-              <button
-                className="password-toggle"
-                type="button"
-                onClick={() => setShowPassword((visible) => !visible)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-            <span className="field-hint" id="password-hint">
-              {isRegister ? 'At least 8 characters.' : 'Enter the password for your account.'}
-            </span>
-            {errors.password && (
-              <span className="field-error" id="password-error">
-                {errors.password}
-              </span>
-            )}
-          </div>
+              <div className="field-group">
+                <label htmlFor="password">Password</label>
+                <div className="password-field">
+                  <input
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      setErrors((current) => ({ ...current, password: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? 'password-error' : 'password-hint'}
+                    required
+                  />
+                  <button
+                    className="password-toggle"
+                    type="button"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <span className="field-hint" id="password-hint">
+                  {isRegister ? 'At least 8 characters.' : 'Enter the password for your account.'}
+                </span>
+                {errors.password && (
+                  <span className="field-error" id="password-error">
+                    {errors.password}
+                  </span>
+                )}
+              </div>
+            </>
+          )}
+
+          {isRegister && step === 2 && (
+            <>
+              <div className="field-group">
+                <label htmlFor="name">Full name</label>
+                <input
+                  autoComplete="name"
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="e.g. Aarav Sharma"
+                  value={name}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setName(value);
+                    setErrors((current) => ({ ...current, name: undefined }));
+                    emitDraft({ name: value });
+                  }}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
+                  required
+                />
+                {errors.name && (
+                  <span className="field-error" id="name-error">
+                    {errors.name}
+                  </span>
+                )}
+              </div>
+
+              <div className="field-group">
+                <label htmlFor="city">City</label>
+                <input
+                  autoComplete="address-level2"
+                  id="city"
+                  list="register-city-options"
+                  name="city"
+                  type="text"
+                  placeholder="e.g. Bangalore"
+                  value={city}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setCity(value);
+                    setErrors((current) => ({ ...current, city: undefined }));
+                    emitDraft({ city: value });
+                  }}
+                  aria-invalid={Boolean(errors.city)}
+                  aria-describedby={errors.city ? 'city-error' : 'city-hint'}
+                  required
+                />
+                <datalist id="register-city-options">
+                  {POPULAR_CITIES.map((option) => (
+                    <option key={option} value={option} />
+                  ))}
+                </datalist>
+                <div className="city-quick-picks" role="group" aria-label="Popular cities">
+                  {POPULAR_CITIES.slice(0, 6).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className="city-chip"
+                      aria-pressed={city.trim().toLowerCase() === option.toLowerCase()}
+                      onClick={() => {
+                        setCity(option);
+                        setErrors((current) => ({ ...current, city: undefined }));
+                        emitDraft({ city: option });
+                      }}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+                <span className="field-hint" id="city-hint">
+                  Used to recommend conferences, workshops, and meetups near you.
+                </span>
+                {errors.city && (
+                  <span className="field-error" id="city-error">
+                    {errors.city}
+                  </span>
+                )}
+              </div>
+            </>
+          )}
 
           {apiError && (
             <p className="form-error" role="alert">
@@ -162,19 +342,37 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </p>
           )}
 
-          <button className="auth-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <LoaderCircle className="animate-spin" aria-hidden="true" />{' '}
-                {isRegister ? 'Creating your account…' : 'Signing you in…'}
-              </>
-            ) : (
-              <>
-                {isRegister ? 'Create account' : 'Sign in'}{' '}
-                <ArrowUpRight aria-hidden="true" size={17} />
-              </>
-            )}
-          </button>
+          {isRegister && step === 1 ? (
+            <button className="auth-submit" type="submit">
+              Continue <ArrowRight aria-hidden="true" size={17} />
+            </button>
+          ) : (
+            <div className={isRegister ? 'auth-step-actions' : undefined}>
+              {isRegister && (
+                <button
+                  type="button"
+                  className="auth-back-button"
+                  disabled={isSubmitting}
+                  onClick={handleBackStep}
+                >
+                  <ArrowLeft size={16} aria-hidden="true" /> Back
+                </button>
+              )}
+              <button className="auth-submit" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <LoaderCircle className="animate-spin" aria-hidden="true" />{' '}
+                    {isRegister ? 'Creating your account…' : 'Signing you in…'}
+                  </>
+                ) : (
+                  <>
+                    {isRegister ? 'Create account' : 'Sign in'}{' '}
+                    <ArrowUpRight aria-hidden="true" size={17} />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
 
           <p className="auth-switch">
             {isRegister ? 'Already have an account?' : 'New to Event++?'}{' '}
