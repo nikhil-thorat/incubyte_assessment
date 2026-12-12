@@ -1,11 +1,30 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const pushMock = vi.fn();
+const refreshRouterMock = vi.fn();
+const setUserMock = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: pushMock, refresh: refreshRouterMock }),
+}));
+
+vi.mock('@/components/auth-provider', () => ({
+  useAuth: () => ({
+    user: null,
+    isLoading: false,
+    refresh: vi.fn(),
+    setUser: setUserMock,
+    logout: vi.fn(),
+  }),
+}));
+
 import AuthForm from './auth-form';
 
 describe('registration form', () => {
   afterEach(() => {
     cleanup();
+    vi.clearAllMocks();
     vi.restoreAllMocks();
   });
 
@@ -44,8 +63,10 @@ describe('registration form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect((await screen.findByRole('status')).textContent).toContain(
-      'Your account is ready to browse events.',
+      'Your account is ready. Opening conferences…',
     );
+    expect(setUserMock).toHaveBeenCalledWith({ id: '1', email: 'alex@example.com' });
+    expect(pushMock).toHaveBeenCalledWith('/events');
     expect(globalThis.fetch).toHaveBeenCalledWith(
       expect.stringContaining('/api/auth/register'),
       expect.objectContaining({ credentials: 'include' }),

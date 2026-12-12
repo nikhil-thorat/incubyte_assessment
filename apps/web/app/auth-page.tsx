@@ -1,28 +1,28 @@
-import Image from 'next/image';
-import AuthForm from './auth-form';
 import SiteFooter from '@/components/site-footer';
 import SiteHeader from '@/components/site-header';
+import AuthForm from './auth-form';
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
-  const isRegister = mode === 'register';
-
   return (
-    <main className="auth-page">
-      <SiteHeader active={mode === 'login' ? 'login' : 'register'} />
+    <main className="page-shell auth-page">
+      <SiteHeader active={mode} />
       <div className="auth-layout">
-        <aside className="auth-visual">
-          <Image
-            src={isRegister ? '/images/live-gathering.jpg' : '/images/community-gathering.jpg'}
-            alt={isRegister ? 'A crowd sharing the energy of a live show.' : 'Friends smiling together at a community gathering.'}
-            fill
-            priority
-            sizes="(max-width: 800px) 100vw, 50vw"
-          />
-          <div className="auth-visual-shade" />
-          <div className="auth-visual-copy">
-            <h2>{isRegister ? 'There’s a place for you out there.' : 'Good to have you back.'}</h2>
-            <p>{isRegister ? 'Find a plan. Find your people.' : 'Your next shared plan is a few clicks away.'}</p>
-          </div>
+        <aside className="auth-visual" aria-hidden="true">
+          <article className="conference-badge">
+            <div className="badge-topline">
+              <span className="badge-org">Event++ / attendee</span>
+              <span className="badge-mark">E<span>++</span></span>
+            </div>
+            <p className="badge-event-kind">Developer gathering</p>
+            <h2 className="badge-name">{mode === 'register' ? <>Your next<br />room awaits</> : <>Welcome<br />back</>}</h2>
+            <p className="badge-role">{mode === 'register' ? 'Create your pass' : 'Member access'}</p>
+            <div className="badge-meta">
+              <span><small>ACCESS</small> In person</span>
+              <span><small>STATUS</small> Ready when you are</span>
+            </div>
+            <div className="badge-code"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+            <p className="badge-number">EP / MEMBER / INDIA</p>
+          </article>
         </aside>
         <AuthForm mode={mode} />
       </div>

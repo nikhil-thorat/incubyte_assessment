@@ -1,3 +1,5 @@
+import { apiFetch, ApiError } from './api';
+
 export interface Event {
   id: string;
   eventCode: string;
@@ -7,6 +9,8 @@ export interface Event {
   startsAt: string;
   ticketPriceMinor: number;
   availableSeats: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface EventFilters {
@@ -19,35 +23,112 @@ export interface EventFilters {
   maxPrice?: string;
 }
 
-export class EventApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
+export interface CreateEventInput {
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: string;
+  ticketPriceMinor: number;
+  availableSeats: number;
+}
+
+export interface UpdateEventInput {
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: string;
+  ticketPriceMinor: number;
+}
+
+export interface Booking {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPriceMinor: number;
+  status: 'confirmed' | 'cancelled';
+  bookedAt: string;
+}
+
+export class EventApiError extends ApiError {
+  constructor(status: number, message: string, code?: string) {
+    super(status, message, code);
     this.name = 'EventApiError';
   }
 }
 
-const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+export const TECH_CATEGORIES = [
+  'Conference',
+  'Meetup',
+  'Workshop',
+  'Hackathon',
+  'Lightning Talks',
+  'Panel',
+] as const;
 
 export async function getEvents(filters: EventFilters = {}, now = new Date()): Promise<Event[]> {
-  const hasFilters = Object.values(filters).some((value) => value?.trim());
-  const url = hasFilters ? createSearchUrl(filters, now) : `${apiBase}/api/events`;
-  const response = await fetch(url, { credentials: 'include' });
-  const body = (await response.json()) as {
-    events?: Event[];
-    error?: { message?: string };
-  };
-
-  if (!response.ok) {
-    throw new EventApiError(response.status, body.error?.message ?? 'Could not load events.');
+  try {
+    const hasFilters = Object.values(filters).some((value) => value?.trim());
+    const path = hasFilters ? createSearchPath(filters, now) : '/api/events';
+    const body = await apiFetch<{ events: Event[] }>(path);
+    return body.events ?? [];
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new EventApiError(error.status, error.message, error.code);
+    }
+    throw error;
   }
-
-  return body.events ?? [];
 }
 
-function createSearchUrl(filters: EventFilters, now: Date): string {
+export async function getAllEvents(): Promise<Event[]> {
+  try {
+    const body = await apiFetch<{ events: Event[] }>('/api/events/search');
+    return body.events ?? [];
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new EventApiError(error.status, error.message, error.code);
+    }
+    throw error;
+  }
+}
+
+export async function bookEvent(eventId: string, tickets: number): Promise<Booking> {
+  const body = await apiFetch<{ booking: Booking }>(`/api/events/${eventId}/book`, {
+    method: 'POST',
+    body: JSON.stringify({ tickets }),
+  });
+  return body.booking;
+}
+
+export async function createEvent(input: CreateEventInput): Promise<Event> {
+  const body = await apiFetch<{ event: Event }>('/api/events', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return body.event;
+}
+
+export async function updateEvent(id: string, input: UpdateEventInput): Promise<Event> {
+  const body = await apiFetch<{ event: Event }>(`/api/events/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+  return body.event;
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  await apiFetch<void>(`/api/events/${id}`, { method: 'DELETE' });
+}
+
+export async function addSeats(id: string, seats: number): Promise<Event> {
+  const body = await apiFetch<{ event: Event }>(`/api/events/${id}/add-seats`, {
+    method: 'POST',
+    body: JSON.stringify({ seats }),
+  });
+  return body.event;
+}
+
+function createSearchPath(filters: EventFilters, now: Date): string {
   const params = new URLSearchParams();
   const name = filters.name?.trim();
   const venue = filters.venue?.trim();
@@ -73,5 +154,5 @@ function createSearchUrl(filters: EventFilters, now: Date): string {
     params.set('maxPriceMinor', String(Math.round(Number(filters.maxPrice) * 100)));
   }
 
-  return `${apiBase}/api/events/search?${params.toString()}`;
+  return `/api/events/search?${params.toString()}`;
 }

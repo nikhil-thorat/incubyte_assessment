@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getEvents } from './events';
+import { getAllEvents, getEvents } from './events';
 
 const event = {
   id: 'event-1',
@@ -73,5 +73,15 @@ describe('getEvents', () => {
       status: 401,
       message: 'Authentication is required.',
     });
+  });
+
+  it('loads all events including past ones for admin via search endpoint', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ events: [event] }));
+
+    await expect(getAllEvents()).resolves.toEqual([event]);
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      'http://localhost:4000/api/events/search',
+      expect.objectContaining({ credentials: 'include' }),
+    );
   });
 });

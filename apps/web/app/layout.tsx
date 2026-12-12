@@ -1,32 +1,28 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 
-const bricolage = localFont({
-  src: './fonts/bricolage-grotesque.woff2',
-  weight: '200 800',
+const schibsted = localFont({
+  src: '../public/fonts/SchibstedGrotesk-Variable.ttf',
+  weight: '100 900',
   variable: '--font-display',
+  display: 'swap',
 });
 
-const plexSans = localFont({
-  src: [
-    { path: './fonts/ibm-plex-sans-regular.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/ibm-plex-sans-semibold.woff2', weight: '600', style: 'normal' },
-  ],
+const schibstedBody = localFont({
+  src: '../public/fonts/SchibstedGrotesk-Variable.ttf',
+  weight: '100 900',
   variable: '--font-body',
-});
-
-const plexMono = localFont({
-  src: './fonts/ibm-plex-mono.woff2',
-  variable: '--font-data',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
   title: {
-    default: 'Events',
-    template: '%s | Events',
+    default: 'Event++',
+    template: '%s | Event++',
   },
-  description: 'Find events you love and the people who love them too.',
+  description: 'Book seats at offline tech conferences, meetups, and workshops.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -34,9 +30,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${bricolage.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${schibsted.variable} ${schibstedBody.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

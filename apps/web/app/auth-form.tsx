@@ -2,8 +2,11 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Check, Eye, EyeOff, LoaderCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ApiError } from '@/lib/api';
+import { login, register } from '@/lib/auth';
+import { useAuth } from '@/components/auth-provider';
 
 type AuthMode = 'login' | 'register';
 type FieldErrors = Partial<Record<'email' | 'password', string>>;
@@ -11,12 +14,6 @@ type FieldErrors = Partial<Record<'email' | 'password', string>>;
 interface AuthFormProps {
   mode: AuthMode;
 }
-
-interface AuthResponse {
-  error?: { message?: string };
-}
-
-const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 function validate(email: string, password: string, mode: AuthMode): FieldErrors {
   const errors: FieldErrors = {};
@@ -38,6 +35,8 @@ function validate(email: string, password: string, mode: AuthMode): FieldErrors 
 
 export default function AuthForm({ mode }: AuthFormProps) {
   const isRegister = mode === 'register';
+  const router = useRouter();
+  const { setUser } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -57,24 +56,19 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`${apiBase}/api/auth/${mode}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-      const result = (await response.json()) as AuthResponse;
-
-      if (!response.ok) {
-        setApiError(
-          result.error?.message ?? 'We couldn’t complete that request. Please try again.',
-        );
-        return;
-      }
-
+      const user = isRegister
+        ? await register(email.trim(), password)
+        : await login(email.trim(), password);
+      setUser(user);
       setNotice(isRegister ? 'Account created.' : 'Signed in.');
-    } catch {
-      setApiError('We couldn’t reach the service. Check your connection and try again.');
+      router.push('/events');
+      router.refresh();
+    } catch (cause) {
+      setApiError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'We couldn’t reach the service. Check your connection and try again.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -83,11 +77,11 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <section className="auth-panel" aria-labelledby="auth-heading">
       <div className="auth-heading-block">
-        <h1 id="auth-heading">{isRegister ? 'Join the community' : 'Welcome back'}</h1>
+        <h1 id="auth-heading">{isRegister ? 'Get your badge' : 'Welcome back'}</h1>
         <p>
           {isRegister
-            ? 'Create your account to find events worth sharing.'
-            : 'Sign in to see what’s coming up and pick up where you left off.'}
+            ? 'Create an Event++ account to browse tech conferences and book seats.'
+            : 'Sign in to explore the lineup and manage your bookings.'}
         </p>
       </div>
 
@@ -96,9 +90,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
           <span className="success-mark" aria-hidden="true">
             <Check size={16} />
           </span>
-          <p>{isRegister ? 'Your account is ready to browse events.' : notice}</p>
-          <Link href="/events" className="text-link">
-            Browse events <ArrowUpRight size={16} aria-hidden="true" />
+          <p>{isRegister ? 'Your account is ready. Opening conferences…' : notice}</p>
+          <Link href="/events" className="text-action">
+            Browse conferences <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
       ) : (
@@ -168,7 +162,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </p>
           )}
 
-          <Button className="auth-submit" type="submit" disabled={isSubmitting}>
+          <button className="auth-submit" type="submit" disabled={isSubmitting}>
             {isSubmitting ? (
               <>
                 <LoaderCircle className="animate-spin" aria-hidden="true" />{' '}
@@ -176,13 +170,14 @@ export default function AuthForm({ mode }: AuthFormProps) {
               </>
             ) : (
               <>
-                {isRegister ? 'Create account' : 'Sign in'} <ArrowUpRight aria-hidden="true" />
+                {isRegister ? 'Create account' : 'Sign in'}{' '}
+                <ArrowUpRight aria-hidden="true" size={17} />
               </>
             )}
-          </Button>
+          </button>
 
           <p className="auth-switch">
-            {isRegister ? 'Already have an account?' : 'New around here?'}{' '}
+            {isRegister ? 'Already have an account?' : 'New to Event++?'}{' '}
             <Link href={isRegister ? '/login' : '/register'}>
               {isRegister ? 'Sign in' : 'Create an account'}
             </Link>

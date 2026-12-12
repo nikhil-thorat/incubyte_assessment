@@ -1,41 +1,36 @@
-import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import EventBrowser from './event-browser';
-import SiteHeader from '@/components/site-header';
 
 export const metadata: Metadata = {
-  title: 'Browse events',
-  description: 'Search upcoming events by name, venue, category, date, and price.',
+  title: 'Explore',
 };
-
-export default function EventsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ name?: string | string[] }>;
-}) {
-  return (
-    <Suspense fallback={<EventsLoading />}>
-      <EventsContent searchParams={searchParams} />
-    </Suspense>
-  );
-}
 
 async function EventsContent({
   searchParams,
 }: {
-  searchParams: Promise<{ name?: string | string[] }>;
+  searchParams: Promise<{ name?: string }>;
 }) {
   const params = await searchParams;
-  const name = Array.isArray(params.name) ? params.name[0] : params.name;
-
-  return <EventBrowser initialName={name?.trim() ?? ''} />;
+  return <EventBrowser initialName={params.name ?? ''} />;
 }
 
-function EventsLoading() {
+export default function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ name?: string }>;
+}) {
   return (
-    <main className="events-page">
-      <SiteHeader active="explore" />
-      <p className="event-status" role="status">Preparing event search…</p>
-    </main>
+    <Suspense
+      fallback={
+        <main className="page-shell">
+          <p className="featured-state" role="status">
+            Loading conferences…
+          </p>
+        </main>
+      }
+    >
+      <EventsContent searchParams={searchParams} />
+    </Suspense>
   );
 }
