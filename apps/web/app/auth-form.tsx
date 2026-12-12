@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Eye, EyeOff, LoaderCircle } from 'lucide-react';
@@ -12,12 +12,16 @@ type AuthMode = 'login' | 'register';
 type FieldErrors = Partial<Record<'name' | 'email' | 'city' | 'password', string>>;
 
 export interface AuthLiveDraft {
+  id?: string;
   name: string;
   email: string;
   city: string;
+  role?: 'user' | 'admin';
   step: 1 | 2;
   completed: boolean;
 }
+
+const LOGIN_REDIRECT_DELAY_MS = 1800;
 
 interface AuthFormProps {
   mode: AuthMode;
@@ -74,12 +78,23 @@ export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
   const [apiError, setApiError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   function emitDraft(next: Partial<AuthLiveDraft>) {
     onDraftChange?.({
+      id: next.id,
       name: next.name ?? name,
       email: next.email ?? email,
       city: next.city ?? city,
+      role: next.role,
       step: next.step ?? step,
       completed: next.completed ?? Boolean(notice),
     });
@@ -129,10 +144,29 @@ export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
           })
         : await login(email.trim(), password);
       setUser(user);
-      setNotice(isRegister ? 'Account created.' : 'Signed in.');
-      emitDraft({ name: user.name, email: user.email, city: user.city, completed: true });
-      router.push('/events');
-      router.refresh();
+      setNotice(
+        isRegister
+          ? 'Account created.'
+          : `Welcome back, ${user.name}. Opening events…`,
+      );
+      emitDraft({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        city: user.city,
+        role: user.role,
+        completed: true,
+      });
+
+      if (isRegister) {
+        router.push('/events');
+        router.refresh();
+      } else {
+        redirectTimerRef.current = setTimeout(() => {
+          router.push('/events');
+          router.refresh();
+        }, LOGIN_REDIRECT_DELAY_MS);
+      }
     } catch (cause) {
       setApiError(
         cause instanceof ApiError
@@ -150,16 +184,16 @@ export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
         <h1 id="auth-heading">
           {isRegister
             ? step === 1
-              ? 'Get your badge'
+              ? 'Create your pass'
               : 'Personalize your pass'
-            : 'Welcome back'}
+            : 'Sign in'}
         </h1>
         <p>
           {isRegister
             ? step === 1
-              ? 'Start with your email and password to secure your Event++ account.'
-              : 'Add your name and city to print your pass and unlock local event picks.'
-            : 'Sign in to explore the lineup and manage your bookings.'}
+              ? 'Start with your email and a password.'
+              : 'Add your name and city to complete your badge.'
+            : 'Sign in to browse events and manage bookings.'}
         </p>
       </div>
 
@@ -230,7 +264,9 @@ export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
                       setErrors((current) => ({ ...current, password: undefined }));
                     }}
                     aria-invalid={Boolean(errors.password)}
-                    aria-describedby={errors.password ? 'password-error' : 'password-hint'}
+                    aria-describedby={
+                      errors.password ? 'password-error' : isRegister ? 'password-hint' : undefined
+                    }
                     required
                   />
                   <button
@@ -242,9 +278,11 @@ export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
-                <span className="field-hint" id="password-hint">
-                  {isRegister ? 'At least 8 characters.' : 'Enter the password for your account.'}
-                </span>
+                {isRegister && (
+                  <span className="field-hint" id="password-hint">
+                    At least 8 characters.
+                  </span>
+                )}
                 {errors.password && (
                   <span className="field-error" id="password-error">
                     {errors.password}
@@ -263,7 +301,7 @@ export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
                   id="name"
                   name="name"
                   type="text"
-                  placeholder="e.g. Aarav Sharma"
+                  placeholder="Your full name"
                   value={name}
                   onChange={(event) => {
                     const value = event.target.value;
@@ -325,7 +363,7 @@ export default function AuthForm({ mode, onDraftChange }: AuthFormProps) {
                   ))}
                 </div>
                 <span className="field-hint" id="city-hint">
-                  Used to recommend conferences, workshops, and meetups near you.
+                  Highlights events in your city.
                 </span>
                 {errors.city && (
                   <span className="field-error" id="city-error">

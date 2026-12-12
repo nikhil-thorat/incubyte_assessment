@@ -140,3 +140,59 @@ describe('registration form (2-step)', () => {
     );
   });
 });
+
+describe('login form', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.clearAllMocks();
+    vi.restoreAllMocks();
+  });
+
+  it('reveals the user pass details on login and redirects after a short pause', async () => {
+    vi.useFakeTimers();
+    const onDraftChange = vi.fn();
+    const signedInUser = {
+      id: 'user-99',
+      name: 'Priya Menon',
+      email: 'priya@example.com',
+      city: 'Pune',
+      role: 'user' as const,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ user: signedInUser }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    render(<AuthForm mode="login" onDraftChange={onDraftChange} />);
+
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'priya@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'good-password' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    await vi.waitFor(() => {
+      expect(screen.getByRole('status').textContent).toContain('Welcome back, Priya Menon.');
+    });
+
+    expect(onDraftChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        id: 'user-99',
+        name: 'Priya Menon',
+        email: 'priya@example.com',
+        city: 'Pune',
+        completed: true,
+      }),
+    );
+    expect(pushMock).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1800);
+    expect(pushMock).toHaveBeenCalledWith('/events');
+  });
+});

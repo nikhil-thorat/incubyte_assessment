@@ -3,51 +3,71 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import BrandMark from '@/components/brand-mark';
 import { CredentialBadge, deriveCityCode } from '@/components/hero-badge';
 import AuthForm, { type AuthLiveDraft } from './auth-form';
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const isRegister = mode === 'register';
   const [draft, setDraft] = useState<AuthLiveDraft>({
+    id: '',
     name: '',
     email: '',
     city: '',
+    role: 'user',
     step: 1,
     completed: false,
   });
 
-  const liveCity = draft.city.trim() || (isRegister ? 'Your city' : 'Across India');
+  const liveCity = isRegister
+    ? draft.city.trim() || 'Your city'
+    : draft.completed
+      ? draft.city.trim() || 'India'
+      : '—';
   const cityCode = deriveCityCode(draft.city.trim() || undefined);
   const liveName = isRegister
-    ? draft.name.trim() || 'Your Name'
-    : draft.email.trim()
-      ? draft.email.trim().split('@')[0] || 'Welcome back'
-      : 'Welcome back';
-  const liveEmail = draft.email.trim() || 'you@domain.com';
+    ? draft.name.trim() || 'Developer'
+    : draft.completed
+      ? draft.name.trim() || 'Member'
+      : 'Event++ Pass';
+  const liveEmail = isRegister
+    ? draft.email.trim() || 'you@domain.com'
+    : draft.completed
+      ? draft.email.trim()
+      : '';
+  const liveTier = draft.completed
+    ? draft.role === 'admin'
+      ? 'Organizer'
+      : 'Attendee'
+    : isRegister
+      ? 'Attendee'
+      : 'Member';
+  const liveSerial = draft.completed && draft.id
+    ? `EP · ${cityCode} · ${draft.id.slice(0, 4).toUpperCase()}`
+    : isRegister
+      ? `EP · ${cityCode} · 2026`
+      : 'EP · IND · 2026';
 
   const statusText = draft.completed
-    ? 'Pass active'
+    ? 'Verified'
     : isRegister
       ? draft.step === 1
-        ? 'Step 1/2 · Credentials'
+        ? 'Step 1 of 2'
         : draft.name.trim() && draft.city.trim()
           ? 'Ready to issue'
-          : 'Step 2/2 · Printing pass'
-      : 'Member sign-in';
+          : 'Step 2 of 2'
+      : 'Awaiting sign-in';
 
   return (
     <main className="auth-fullscreen">
       <section className="auth-stage" aria-label="Live attendee pass preview">
         <div className="auth-stage-top">
           <Link className="event-wordmark" href="/" aria-label="Event++ home">
-            <BrandMark />
             <span>
               Event<span className="wordmark-plus">++</span>
             </span>
           </Link>
           <Link className="auth-home-link" href="/">
-            <ArrowLeft size={15} aria-hidden="true" /> Home
+            <ArrowLeft size={14} aria-hidden="true" /> Home
           </Link>
         </div>
 
@@ -56,11 +76,10 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             name={liveName}
             email={liveEmail}
             city={liveCity}
-            tier={isRegister ? 'Attendee pass' : 'Member access'}
+            tier={liveTier}
             status={statusText}
-            access="Conferences · Workshops"
-            serial={isRegister ? `EP / 2026 / ${cityCode} / NEW` : 'EP / MEMBER / INDIA'}
-            kindLabel={isRegister ? 'Live pass preview' : 'Event++ credential'}
+            serial={liveSerial}
+            mutedName={!isRegister && !draft.completed}
             highlightField={
               draft.completed
                 ? 'done'
@@ -68,24 +87,25 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                   ? draft.step === 1
                     ? 'credentials'
                     : 'profile'
-                  : 'credentials'
+                  : null
             }
             compact
           />
           <p className="auth-stage-note">
             {isRegister
               ? draft.step === 1
-                ? 'Watch your Event++ pass come together as you set up your account.'
-                : 'Your name and city personalize your pass and local event recommendations.'
-              : 'Your seats, passes, and cancellations stay synced to your Event++ account.'}
+                ? 'Your pass updates live as you set up your account.'
+                : 'Add your name and city to finish your pass.'
+              : draft.completed
+                ? `Welcome back, ${liveName}. Taking you to events…`
+                : 'Sign in to load your Event++ pass.'}
           </p>
         </div>
       </section>
 
       <div className="auth-form-column">
         <div className="auth-mobile-brand">
-          <Link className="event-wordmark auth-wordmark-dark" href="/" aria-label="Event++ home">
-            <BrandMark />
+          <Link className="event-wordmark" href="/" aria-label="Event++ home">
             <span>
               Event<span className="wordmark-plus">++</span>
             </span>
