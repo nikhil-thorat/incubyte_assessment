@@ -27,27 +27,30 @@ export default function SiteHeader({ active }: { active?: ActivePage }) {
         </span>
       </Link>
 
-      <nav aria-label="Primary">
-        <Link href="/events" aria-current={active === 'explore' ? 'page' : undefined}>
-          Explore
-        </Link>
-        <Link href="/bookings" aria-current={active === 'bookings' ? 'page' : undefined}>
-          My bookings
-        </Link>
-        {user?.role === 'admin' && (
-          <Link href="/admin" aria-current={active === 'admin' ? 'page' : undefined}>
-            Admin
+      {user && (
+        <nav aria-label="Primary">
+          <Link href="/events" aria-current={active === 'explore' ? 'page' : undefined}>
+            Explore
           </Link>
-        )}
-      </nav>
+          <Link href="/bookings" aria-current={active === 'bookings' ? 'page' : undefined}>
+            My bookings
+          </Link>
+          {user.role === 'admin' && (
+            <Link href="/admin" aria-current={active === 'admin' ? 'page' : undefined}>
+              Admin
+            </Link>
+          )}
+        </nav>
+      )}
 
       <div className="header-actions">
         {isLoading ? (
           <span className="header-muted">Checking session…</span>
         ) : user ? (
           <>
-            <span className="header-user" title={user.email}>
-              {user.email}
+            <span className="header-user" title={`${user.name} · ${user.city} (${user.email})`}>
+              {user.name}
+              {user.city ? <span className="header-user-city">{user.city}</span> : null}
             </span>
             <button className="header-ghost" type="button" onClick={() => void handleLogout()}>
               <LogOut size={15} aria-hidden="true" /> Sign out

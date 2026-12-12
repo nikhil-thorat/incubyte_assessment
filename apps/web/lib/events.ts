@@ -5,6 +5,7 @@ export interface Event {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: string;
   ticketPriceMinor: number;
@@ -16,6 +17,7 @@ export interface Event {
 export interface EventFilters {
   name?: string;
   venue?: string;
+  city?: string;
   category?: string;
   startsAfter?: string;
   startsBefore?: string;
@@ -26,6 +28,7 @@ export interface EventFilters {
 export interface CreateEventInput {
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: string;
   ticketPriceMinor: number;
@@ -35,6 +38,7 @@ export interface CreateEventInput {
 export interface UpdateEventInput {
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: string;
   ticketPriceMinor: number;
@@ -70,6 +74,20 @@ export async function getEvents(filters: EventFilters = {}, now = new Date()): P
   try {
     const hasFilters = Object.values(filters).some((value) => value?.trim());
     const path = hasFilters ? createSearchPath(filters, now) : '/api/events';
+    const body = await apiFetch<{ events: Event[] }>(path);
+    return body.events ?? [];
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new EventApiError(error.status, error.message, error.code);
+    }
+    throw error;
+  }
+}
+
+export async function getEventsByCity(city: string): Promise<Event[]> {
+  try {
+    const trimmed = city.trim();
+    const path = trimmed ? `/api/events?city=${encodeURIComponent(trimmed)}` : '/api/events';
     const body = await apiFetch<{ events: Event[] }>(path);
     return body.events ?? [];
   } catch (error) {
@@ -132,10 +150,12 @@ function createSearchPath(filters: EventFilters, now: Date): string {
   const params = new URLSearchParams();
   const name = filters.name?.trim();
   const venue = filters.venue?.trim();
+  const city = filters.city?.trim();
   const category = filters.category?.trim();
 
   if (name) params.set('name', name);
   if (venue) params.set('venue', venue);
+  if (city) params.set('city', city);
   if (category) params.set('category', category);
 
   const selectedStart = filters.startsAfter ? new Date(`${filters.startsAfter}T00:00:00`) : now;

@@ -5,6 +5,7 @@ export interface BookingEventSummary {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
   category: string;
   startsAt: string;
 }

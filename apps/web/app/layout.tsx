@@ -17,6 +17,13 @@ const schibstedBody = localFont({
   display: 'swap',
 });
 
+const ibmPlexMono = localFont({
+  src: './fonts/ibm-plex-mono.woff2',
+  weight: '400 700',
+  variable: '--font-mono',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
   title: {
     default: 'Event++',
@@ -30,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${schibsted.variable} ${schibstedBody.variable} h-full antialiased`}
+      className={`${schibsted.variable} ${schibstedBody.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>

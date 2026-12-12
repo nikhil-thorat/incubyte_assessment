@@ -2,11 +2,31 @@ import { apiFetch } from './api';
 
 export type UserRole = 'user' | 'admin';
 
+export const POPULAR_CITIES = [
+  'Bangalore',
+  'Hyderabad',
+  'Chennai',
+  'Pune',
+  'Mumbai',
+  'Delhi NCR',
+  'Kolkata',
+  'Ahmedabad',
+] as const;
+
 export interface User {
   id: string;
+  name: string;
   email: string;
+  city: string;
   role: UserRole;
   createdAt: string;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  city: string;
+  password: string;
 }
 
 export async function getMe(): Promise<User | null> {
@@ -29,10 +49,10 @@ export async function login(email: string, password: string): Promise<User> {
   return body.user;
 }
 
-export async function register(email: string, password: string): Promise<User> {
+export async function register(input: RegisterInput): Promise<User> {
   const body = await apiFetch<{ user: User }>('/api/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(input),
   });
   return body.user;
 }
