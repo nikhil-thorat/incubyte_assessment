@@ -13,12 +13,14 @@ import {
   type Event,
 } from '@/lib/events';
 import { formatEventWhen, formatPrice, hasEventStarted } from '@/lib/format';
+import MarkdownEditor from '@/components/markdown-editor';
 
 interface EventFormValues {
   name: string;
   venue: string;
   city: string;
   category: string;
+  description: string;
   startsAt: string;
   price: string;
   seats: string;
@@ -29,6 +31,7 @@ const blankForm: EventFormValues = {
   venue: '',
   city: '',
   category: 'Conference',
+  description: '',
   startsAt: '',
   price: '0',
   seats: '1',
@@ -104,6 +107,7 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
       venue: event.venue,
       city: event.city,
       category: event.category,
+      description: event.description ?? '',
       startsAt: localDateTime(event.startsAt),
       price: (event.ticketPriceMinor / 100).toFixed(2),
       seats: '1',
@@ -142,11 +146,13 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
 
     setIsSaving(true);
     try {
+      const trimmedDescription = form.description.trim();
       const input = {
         name,
         venue,
         city,
         category: form.category,
+        ...(editing || trimmedDescription ? { description: trimmedDescription } : {}),
         startsAt: parsedDate.toISOString(),
         ticketPriceMinor: Math.round(price * 100),
       };
@@ -213,7 +219,7 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
       <div className="admin-title-row">
         <div>
           <h1>Events</h1>
-          <p>Manage developer conferences, meetups, and workshops across upcoming and past dates.</p>
+          <p>Create, edit, and manage seat inventory.</p>
         </div>
         <button className="admin-primary-action" type="button" onClick={beginCreate}>
           <Plus size={16} aria-hidden="true" /> Create event
@@ -264,6 +270,13 @@ export default function AdminEvents({ startInCreateMode = false }: { startInCrea
                 <input required min="0" step="1" type="number" value={form.seats} onChange={(event) => setForm({ ...form, seats: event.target.value })} />
               </label>
             )}
+            <div className="admin-editor-field">
+              <span className="admin-field-label">Description</span>
+              <MarkdownEditor
+                value={form.description}
+                onChange={(nextDescription) => setForm((current) => ({ ...current, description: nextDescription }))}
+              />
+            </div>
             {formError && <p className="admin-form-error" role="alert">{formError}</p>}
             <div className="admin-form-actions">
               <button className="admin-primary-action" type="submit" disabled={isSaving}>

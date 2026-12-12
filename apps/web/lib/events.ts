@@ -7,6 +7,7 @@ export interface Event {
   venue: string;
   city: string;
   category: string;
+  description?: string;
   startsAt: string;
   ticketPriceMinor: number;
   availableSeats: number;
@@ -30,6 +31,7 @@ export interface CreateEventInput {
   venue: string;
   city: string;
   category: string;
+  description?: string;
   startsAt: string;
   ticketPriceMinor: number;
   availableSeats: number;
@@ -40,6 +42,7 @@ export interface UpdateEventInput {
   venue: string;
   city: string;
   category: string;
+  description?: string;
   startsAt: string;
   ticketPriceMinor: number;
 }
@@ -90,6 +93,18 @@ export async function getEventsByCity(city: string): Promise<Event[]> {
     const path = trimmed ? `/api/events?city=${encodeURIComponent(trimmed)}` : '/api/events';
     const body = await apiFetch<{ events: Event[] }>(path);
     return body.events ?? [];
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw new EventApiError(error.status, error.message, error.code);
+    }
+    throw error;
+  }
+}
+
+export async function getEvent(id: string): Promise<Event> {
+  try {
+    const body = await apiFetch<{ event: Event }>(`/api/events/${encodeURIComponent(id)}`);
+    return body.event;
   } catch (error) {
     if (error instanceof ApiError) {
       throw new EventApiError(error.status, error.message, error.code);

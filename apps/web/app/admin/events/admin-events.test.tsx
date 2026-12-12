@@ -102,4 +102,38 @@ describe('admin event management', () => {
     await waitFor(() => expect(addSeats).toHaveBeenCalledWith('evt-1', 10));
     expect((await screen.findByRole('status')).textContent).toContain('10 seats added to TypeScript Bengaluru.');
   });
+
+  it('supports writing a markdown description when creating an event', async () => {
+    const createdEvent = {
+      ...existingEvent,
+      id: 'evt-3',
+      name: 'Rust Systems Day',
+      description: '## Agenda\n\n- Zero-copy parsing',
+    };
+    vi.mocked(getAllEvents).mockResolvedValue([]);
+    vi.mocked(createEvent).mockResolvedValue(createdEvent);
+    render(<AdminEvents />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Create event' }));
+    fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Rust Systems Day' } });
+    fireEvent.change(screen.getByLabelText('Venue'), { target: { value: 'Indiranagar, Bengaluru' } });
+    fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Bangalore' } });
+    fireEvent.change(screen.getByLabelText('Date and time'), { target: { value: '2031-07-10T10:00' } });
+    fireEvent.change(screen.getByLabelText('Ticket price (₹)'), { target: { value: '999' } });
+    fireEvent.change(screen.getByLabelText('Available seats'), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Markdown' }));
+    fireEvent.change(screen.getByLabelText('Event description markdown'), {
+      target: { value: '## Agenda\n\n- Zero-copy parsing' },
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Create event' })[1] as HTMLButtonElement);
+
+    await waitFor(() =>
+      expect(createEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Rust Systems Day',
+          description: '## Agenda\n\n- Zero-copy parsing',
+        }),
+      ),
+    );
+  });
 });
