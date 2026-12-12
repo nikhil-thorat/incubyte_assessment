@@ -32,6 +32,12 @@ Start the API at `http://localhost:4000`:
 pnpm dev:api
 ```
 
+Start the Next.js app in another terminal at `http://localhost:3000`:
+
+```bash
+pnpm dev:web
+```
+
 The API contract, authentication cookie, search filters, and response formats are documented in [docs/api.md](docs/api.md).
 
 ## Checks

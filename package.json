@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev:api": "pnpm --filter @incubyte/api dev",
+    "dev:web": "pnpm --filter @incubyte/web dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
