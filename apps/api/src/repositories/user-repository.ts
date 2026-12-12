@@ -1,6 +1,5 @@
-import { DatabaseError } from 'pg';
-
 import type { Queryable } from '../storage/db.js';
+import { isUniqueViolation } from '../storage/pg-errors.js';
 
 export type UserRole = 'user' | 'admin';
 
@@ -51,11 +50,7 @@ export async function createUser(db: Queryable, input: CreateUserInput): Promise
 
     return toUser(row);
   } catch (error) {
-    if (
-      error instanceof DatabaseError &&
-      error.code === '23505' &&
-      error.constraint === 'users_email_key'
-    ) {
+    if (isUniqueViolation(error, 'users_email_key')) {
       throw new DuplicateEmailError();
     }
 
