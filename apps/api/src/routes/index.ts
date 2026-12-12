@@ -6,6 +6,7 @@ import type { AuthConfig } from '../services/auth-service.js';
 import { createAuthRouter } from './auth-routes.js';
 import { createEventRouter } from './event-routes.js';
 import { createBookingRouter } from './booking-routes.js';
+import { createUserRouter } from './user-routes.js';
 
 export type ApiRouterDependencies = {
   db: Pool;
@@ -19,6 +20,7 @@ export function createApiRouter(dependencies: ApiRouterDependencies): Router {
   router.use('/auth', createAuthRouter(dependencies));
   router.use('/events', createEventRouter(dependencies));
   router.use('/bookings', createBookingRouter(dependencies));
+  router.use('/users', createUserRouter(dependencies));
 
   return router;
 }
