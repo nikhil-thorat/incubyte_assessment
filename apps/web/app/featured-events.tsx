@@ -2,18 +2,40 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
-import { EventApiError, getEvents, type Event } from '@/lib/events';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  MapPin,
+  Pause,
+  Play,
+  RotateCw,
+} from 'lucide-react';
+import {
+  EventApiError,
+  getEvents,
+  getEventsByCity,
+  type Event,
+} from '@/lib/events';
 import { formatEventWhen, formatPrice } from '@/lib/format';
 import { useOptionalAuth } from '@/components/auth-provider';
 
-const FEATURED_CITIES = ['Bangalore', 'Hyderabad', 'Chennai', 'Pune', 'Mumbai'] as const;
+const UPCOMING_MARQUEE_LIMIT = 6;
 
-function EventCard({ event }: { event: Event }) {
+function EventCard({
+  event,
+  tabIndex,
+  compact = false,
+}: {
+  event: Event;
+  tabIndex?: number;
+  compact?: boolean;
+}) {
   const date = formatEventWhen(event.startsAt);
+  const soldOut = event.availableSeats === 0;
 
   return (
-    <article className="featured-card">
+    <article className={`featured-card${compact ? ' featured-card-compact' : ''}`}>
       <div className="featured-card-art">
         <span className="featured-date">
           <strong>{date.day}</strong>
@@ -23,35 +45,35 @@ function EventCard({ event }: { event: Event }) {
       </div>
       <div className="featured-card-copy">
         <h3>{event.name}</h3>
-        <p>
-          {event.venue}
-          <span>{date.time}</span>
+        <p className="featured-card-meta">
+          <span className="featured-card-venue">{event.venue}</span>
+          <span className="featured-card-time">
+            {event.city ? `${event.city} · ` : ''}
+            {date.weekday}, {date.time}
+          </span>
         </p>
         <div className="featured-card-bottom">
-          <span>
-            {event.availableSeats === 0
+          <span className={soldOut ? 'featured-seats-sold-out' : 'featured-seats'}>
+            {soldOut
               ? 'Sold out'
               : `${event.availableSeats.toLocaleString('en-IN')} seats left`}
           </span>
           <strong>{formatPrice(event.ticketPriceMinor)}</strong>
         </div>
-        <Link href={`/events?name=${encodeURIComponent(event.name)}`} aria-label={`Open ${event.name}`}>
-          Open event <ArrowRight size={15} aria-hidden="true" />
+        <Link
+          href={`/events?name=${encodeURIComponent(event.name)}`}
+          aria-label={`Open ${event.name}`}
+          tabIndex={tabIndex}
+        >
+          {soldOut ? 'View details' : 'Reserve seat'}{' '}
+          <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </div>
     </article>
   );
 }
 
-export function EventRail({
-  events,
-  city,
-  onCityChange,
-}: {
-  events: Event[];
-  city?: string;
-  onCityChange?: (city: string) => void;
-}) {
+export function EventRail({ events }: { events: Event[] }) {
   const rail = useRef<HTMLDivElement>(null);
 
   function move(direction: -1 | 1) {
@@ -62,18 +84,11 @@ export function EventRail({
   }
 
   return (
-    <section className={`featured-section${city ? ' city-featured-section' : ''}`} aria-label={city ? `Top events in ${city}` : 'Upcoming conferences'}>
+    <section className="featured-section" aria-label="Upcoming conferences">
       <div className="featured-heading">
         <div>
-          <h2 className="section-title" aria-label={city ? `Top events in ${city}` : undefined}>
-            {city ? (
-              <>
-                <span>Top events in</span>
-                <span key={city} className="city-heading-name">{city}</span>
-              </>
-            ) : 'Coming up'}
-          </h2>
-          <p>{city ? 'A seat in the room changes the conversation.' : 'Upcoming tech conferences and meetups with seats still open.'}</p>
+          <h2 className="section-title">Coming up</h2>
+          <p>Upcoming tech conferences, workshops, and meetups with seats open now.</p>
         </div>
         {events.length > 1 && (
           <div className="rail-controls" aria-label="Scroll events">
@@ -86,20 +101,6 @@ export function EventRail({
           </div>
         )}
       </div>
-      {onCityChange && (
-        <nav className="city-switcher" aria-label="Choose a city" onFocus={() => city && onCityChange?.(city)}>
-          {FEATURED_CITIES.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={item === city}
-              onClick={() => onCityChange(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </nav>
-      )}
       {events.length ? (
         <div className="featured-rail" ref={rail}>
           {events.map((event) => (
@@ -108,8 +109,76 @@ export function EventRail({
         </div>
       ) : (
         <div className="featured-empty" role="status">
-          <p>{city ? `The ${city} board is quiet for now.` : 'No upcoming conferences yet.'}</p>
-          <span>{city ? 'Choose another city or check back when organizers post a date.' : 'Check back when organizers publish the next lineup.'}</span>
+          <p>No upcoming conferences yet.</p>
+          <span>Check back when organizers publish the next lineup.</span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function UpcomingMarquee({ events }: { events: Event[] }) {
+  const [paused, setPaused] = useState(false);
+  const limited = events.slice(0, UPCOMING_MARQUEE_LIMIT);
+  const shouldAnimate = limited.length > 1;
+
+  return (
+    <section className="upcoming-section" aria-label="Upcoming events">
+      <div className="featured-heading">
+        <div>
+          <h2 className="section-title">Upcoming events</h2>
+          <p>
+            Next {limited.length === 1 ? 'session' : `${limited.length} sessions`} on the
+            calendar across India. Hover any card to pause.
+          </p>
+        </div>
+        <div className="upcoming-controls">
+          {shouldAnimate && (
+            <button
+              type="button"
+              className="marquee-toggle"
+              aria-pressed={paused}
+              aria-label={paused ? 'Resume auto-scrolling events' : 'Pause auto-scrolling events'}
+              onClick={() => setPaused((current) => !current)}
+            >
+              {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              {paused ? 'Resume' : 'Pause'}
+            </button>
+          )}
+          <Link className="section-inline-link" href="/events">
+            Full lineup <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+
+      {limited.length === 0 ? (
+        <div className="featured-empty" role="status">
+          <p>No upcoming events on the schedule yet.</p>
+          <span>Check back soon as organizers post new tech sessions.</span>
+        </div>
+      ) : shouldAnimate ? (
+        <div
+          className={`upcoming-marquee${paused ? ' is-paused' : ''}`}
+          data-count={limited.length}
+        >
+          <div className="upcoming-marquee-track">
+            <div className="upcoming-marquee-group">
+              {limited.map((event) => (
+                <EventCard key={event.id} event={event} compact />
+              ))}
+            </div>
+            <div className="upcoming-marquee-group" aria-hidden="true">
+              {limited.map((event) => (
+                <EventCard key={`dup-${event.id}`} event={event} tabIndex={-1} compact />
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="city-events-grid">
+          {limited.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
         </div>
       )}
     </section>
@@ -118,9 +187,10 @@ export function EventRail({
 
 export default function FeaturedEvents() {
   const auth = useOptionalAuth();
-  const [events, setEvents] = useState<Event[]>([]);
-  const [city, setCity] = useState<string>(FEATURED_CITIES[0]);
-  const [cityLocked, setCityLocked] = useState(false);
+  const userCity = auth?.user?.city?.trim() || '';
+
+  const [cityEvents, setCityEvents] = useState<Event[]>([]);
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [error, setError] = useState('');
@@ -134,30 +204,58 @@ export default function FeaturedEvents() {
     setError('');
     setNeedsSignIn(false);
     try {
-      setEvents(await getEvents());
+      if (userCity) {
+        const [localEvents, allUpcoming] = await Promise.all([
+          getEventsByCity(userCity),
+          getEvents(),
+        ]);
+        setCityEvents(localEvents);
+        setUpcomingEvents(allUpcoming.slice(0, UPCOMING_MARQUEE_LIMIT));
+      } else {
+        const allUpcoming = await getEvents();
+        setCityEvents(allUpcoming.slice(0, 3));
+        setUpcomingEvents(allUpcoming.slice(0, UPCOMING_MARQUEE_LIMIT));
+      }
     } catch (cause) {
       setNeedsSignIn(cause instanceof EventApiError && cause.status === 401);
-      setError(cause instanceof EventApiError ? cause.message : 'Check your connection and try again.');
+      setError(
+        cause instanceof EventApiError ? cause.message : 'Check your connection and try again.',
+      );
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userCity]);
 
   useEffect(() => {
     if (!canFetch) return;
     let isActive = true;
 
-    getEvents()
-      .then((results) => {
+    const task = userCity
+      ? Promise.all([getEventsByCity(userCity), getEvents()]).then(
+          ([localEvents, allUpcoming]) => ({
+            local: localEvents,
+            upcoming: allUpcoming.slice(0, UPCOMING_MARQUEE_LIMIT),
+          }),
+        )
+      : getEvents().then((allUpcoming) => ({
+          local: allUpcoming.slice(0, 3),
+          upcoming: allUpcoming.slice(0, UPCOMING_MARQUEE_LIMIT),
+        }));
+
+    task
+      .then(({ local, upcoming }) => {
         if (!isActive) return;
-        setEvents(results);
+        setCityEvents(local);
+        setUpcomingEvents(upcoming);
         setError('');
         setNeedsSignIn(false);
       })
       .catch((cause: unknown) => {
         if (!isActive) return;
         setNeedsSignIn(cause instanceof EventApiError && cause.status === 401);
-        setError(cause instanceof EventApiError ? cause.message : 'Check your connection and try again.');
+        setError(
+          cause instanceof EventApiError ? cause.message : 'Check your connection and try again.',
+        );
       })
       .finally(() => {
         if (isActive) setIsLoading(false);
@@ -166,83 +264,161 @@ export default function FeaturedEvents() {
     return () => {
       isActive = false;
     };
-  }, [canFetch]);
-
-  useEffect(() => {
-    if (cityLocked || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rotate = window.setInterval(() => {
-      setCity((current) => {
-        const index = FEATURED_CITIES.indexOf(current as (typeof FEATURED_CITIES)[number]);
-        return FEATURED_CITIES[(index + 1) % FEATURED_CITIES.length];
-      });
-    }, 6000);
-    return () => window.clearInterval(rotate);
-  }, [cityLocked]);
-
-  function chooseCity(nextCity: string) {
-    setCityLocked(true);
-    setCity(nextCity);
-  }
-
-  const cityEvents = events.filter((event) => {
-    const venue = event.venue.toLowerCase();
-    if (city === 'Bangalore') return venue.includes('bangalore') || venue.includes('bengaluru');
-    return venue.includes(city.toLowerCase());
-  });
+  }, [canFetch, userCity]);
 
   const effectiveLoading = waitingAuth || (canFetch && isLoading);
   const showSignInGate = signedOut || (!effectiveLoading && needsSignIn);
 
   if (!effectiveLoading && !showSignInGate && !error) {
-    return <EventRail events={cityEvents} city={city} onCityChange={chooseCity} />;
+    const cityLabel = userCity || 'your city';
+
+    return (
+      <div className="landing-events-stack">
+        <section className="featured-section city-featured-section" aria-label={`Top events in ${cityLabel}`}>
+          <div className="featured-heading">
+            <div>
+              <h2 className="section-title">
+                Top events in <span className="city-heading-name">{cityLabel}</span>
+              </h2>
+              <p>
+                {userCity
+                  ? `Recommended in-person tech sessions in ${userCity} based on your pass.`
+                  : 'In-person conferences, workshops, and meetups open for booking right now.'}
+              </p>
+            </div>
+            <Link
+              className="section-inline-link"
+              href={userCity ? `/events?city=${encodeURIComponent(userCity)}` : '/events'}
+            >
+              {userCity ? `All in ${userCity}` : 'Browse lineup'}{' '}
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {cityEvents.length > 0 ? (
+            <div className="city-events-grid">
+              {cityEvents.slice(0, 6).map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
+          ) : (
+            <div className="featured-empty" role="status">
+              <div className="featured-empty-copy">
+                <p>No upcoming events listed in {cityLabel} yet.</p>
+                <span>
+                  Explore live conferences and workshops across other cities while organizers
+                  publish new dates in {cityLabel}.
+                </span>
+              </div>
+              <Link className="button-secondary" href="/events">
+                Explore all cities <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </section>
+
+        <UpcomingMarquee events={upcomingEvents} />
+      </div>
+    );
   }
 
   return (
-    <section className="featured-section" aria-label="Upcoming conferences">
-      <div className="featured-heading">
-        <div>
-          <h2 className="section-title">Top events in {city}</h2>
-          <p>A seat in the room changes the conversation.</p>
-        </div>
-      </div>
-      <nav className="city-switcher" aria-label="Choose a city" onFocus={() => setCityLocked(true)}>
-        {FEATURED_CITIES.map((item) => (
-          <button key={item} type="button" aria-pressed={item === city} onClick={() => chooseCity(item)}>
-            {item}
-          </button>
-        ))}
-      </nav>
-      {effectiveLoading ? (
-        <p className="featured-state" role="status">
-          Loading upcoming conferences…
-        </p>
-      ) : (
-        <div
-          className="featured-gate"
-          role={showSignInGate ? 'region' : 'alert'}
-          aria-labelledby={showSignInGate ? 'featured-signin-heading' : undefined}
-        >
+    <div className="landing-events-stack">
+      <section className="featured-section city-featured-section" aria-label="Top events in your city">
+        <div className="featured-heading">
           <div>
-            <h3 id={showSignInGate ? 'featured-signin-heading' : undefined}>
-              {showSignInGate ? 'Sign in to see the lineup.' : 'Conferences could not be loaded.'}
-            </h3>
+            <h2 className="section-title">
+              Top events in <span className="city-heading-name">your city</span>
+            </h2>
             <p>
-              {showSignInGate
-                ? 'Create an account or sign in to browse upcoming tech events.'
-                : error}
+              Sign in with your city on your pass to see upcoming conferences, workshops, and
+              meetups happening near you.
             </p>
           </div>
-          {showSignInGate ? (
-            <Link className="button-primary" href="/login">
-              Sign in <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          ) : (
-            <button className="retry-button" type="button" onClick={() => void load()}>
-              <RotateCw size={15} aria-hidden="true" /> Try again
-            </button>
-          )}
+          <Link className="section-inline-link" href="/events">
+            Explore lineup <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
+
+        {effectiveLoading ? (
+          <div className="city-events-skeleton" role="status" aria-live="polite">
+            <span className="sr-only">Loading upcoming events…</span>
+            <div className="skeleton-card" aria-hidden="true" />
+            <div className="skeleton-card" aria-hidden="true" />
+            <div className="skeleton-card" aria-hidden="true" />
+          </div>
+        ) : (
+          <div
+            className="featured-gate"
+            role={showSignInGate ? 'region' : 'alert'}
+            aria-labelledby={showSignInGate ? 'featured-signin-heading' : undefined}
+          >
+            <div className="featured-gate-copy">
+              <h3 id={showSignInGate ? 'featured-signin-heading' : undefined}>
+                {showSignInGate ? 'Sign in to see the lineup.' : 'Events could not be loaded.'}
+              </h3>
+              <p>
+                {showSignInGate
+                  ? 'Add your city when you create your pass and we will surface rooms happening near you, plus the live upcoming calendar.'
+                  : error}
+              </p>
+              {showSignInGate && (
+                <span className="gate-city-meta">
+                  <MapPin size={14} aria-hidden="true" /> Matched to your city · Live seat counts in INR
+                </span>
+              )}
+            </div>
+            <div className="featured-gate-actions">
+              {showSignInGate ? (
+                <>
+                  <Link className="button-primary" href="/login">
+                    Sign in <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <Link className="button-secondary" href="/register">
+                    Create pass <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                </>
+              ) : (
+                <button className="retry-button" type="button" onClick={() => void load()}>
+                  <RotateCw size={15} aria-hidden="true" /> Try again
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {!effectiveLoading && showSignInGate && (
+        <section className="upcoming-section upcoming-signed-out" aria-label="Upcoming events">
+          <div className="featured-heading">
+            <div>
+              <h2 className="section-title">Upcoming events</h2>
+              <p>Live multi-city schedule across Conferences, Workshops, Meetups, and Hackathons.</p>
+            </div>
+            <Link className="section-inline-link" href="/login">
+              Unlock schedule <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="upcoming-tracks-strip">
+            <div className="track-item">
+              <strong>Conferences</strong>
+              <span>Full-day engineering tracks, keynotes, and hallway conversations.</span>
+            </div>
+            <div className="track-item">
+              <strong>Workshops</strong>
+              <span>Small-room hands-on labs with real seat caps and live availability.</span>
+            </div>
+            <div className="track-item">
+              <strong>Meetups</strong>
+              <span>Evening talks and lightning demos with builders in your own city.</span>
+            </div>
+            <div className="track-item">
+              <strong>Hackathons</strong>
+              <span>Weekend build sprints — reserve your spot before registration closes.</span>
+            </div>
+          </div>
+        </section>
       )}
-    </section>
+    </div>
   );
 }
