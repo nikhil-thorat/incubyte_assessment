@@ -12,32 +12,32 @@ Errors use this shape:
 
 ## Authentication
 
-| Method and path       | Request                                                      | Success                                                                       |
-| --------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `POST /auth/register` | `{ "email": "user@example.com", "password": "password123" }` | `201 { "user": { "id", "email", "role", "createdAt" } }`; sets session cookie |
-| `POST /auth/login`    | Same fields as registration                                  | `200 { "user": { "id", "email", "role", "createdAt" } }`; sets session cookie |
-| `POST /auth/logout`   | Empty                                                        | `204`; clears session cookie                                                  |
-| `GET /auth/me`        | Empty                                                        | `200 { "user": { "id", "email", "role", "createdAt" } }`                      |
+| Method and path       | Request                                                                                                       | Success                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `POST /auth/register` | `{ "name": "Aarav Sharma", "email": "user@example.com", "city": "Bangalore", "password": "password123" }`     | `201 { "user": { "id", "name", "email", "city", "role", "createdAt" } }`; sets session cookie |
+| `POST /auth/login`    | `{ "email": "user@example.com", "password": "password123" }`                                                  | `200 { "user": { "id", "name", "email", "city", "role", "createdAt" } }`; sets session cookie |
+| `POST /auth/logout`   | Empty                                                                                                         | `204`; clears session cookie                                                                   |
+| `GET /auth/me`        | Empty                                                                                                         | `200 { "user": { "id", "name", "email", "city", "role", "createdAt" } }`                       |
 
-Registration accepts no role field; new accounts always have the `user` role.
+Registration accepts no role field; new accounts always have the `user` role. `name` (max 120 characters) and `city` (max 100 characters) must be non-empty.
 
 ## Events
 
-An event response contains `id`, `eventCode`, `name`, `venue`, `category`, `startsAt`, `ticketPriceMinor`, `availableSeats`, `createdAt`, and `updatedAt`.
+An event response contains `id`, `eventCode`, `name`, `venue`, `city`, `category`, `startsAt`, `ticketPriceMinor`, `availableSeats`, `createdAt`, and `updatedAt`.
 
-| Method and path              | Request                                                                             | Success                                                   |
-| ---------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `GET /events`                | Empty                                                                               | `200 { "events": [...] }` with upcoming events            |
-| `GET /events/search`         | Optional query filters below                                                        | `200 { "events": [...] }`                                 |
-| `POST /events`               | `{ "name", "venue", "category", "startsAt", "ticketPriceMinor", "availableSeats" }` | `201 { "event": {...} }`                                  |
-| `PUT /events/:id`            | `{ "name", "venue", "category", "startsAt", "ticketPriceMinor" }`                   | `200 { "event": {...} }`                                  |
-| `DELETE /events/:id`         | Empty                                                                               | `204`; `409 EVENT_HAS_BOOKINGS` if booking history exists |
-| `POST /events/:id/add-seats` | `{ "seats": 5 }`                                                                    | `200 { "event": {...} }`                                  |
-| `POST /events/:id/book`      | `{ "tickets": 2 }`                                                                  | `201 { "booking": {...} }`                                |
+| Method and path              | Request                                                                                       | Success                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `GET /events`                | Optional `?city=Bangalore`                                                                    | `200 { "events": [...] }` with upcoming events (optionally by city)      |
+| `GET /events/search`         | Optional query filters below                                                                  | `200 { "events": [...] }`                                                |
+| `POST /events`               | `{ "name", "venue", "city", "category", "startsAt", "ticketPriceMinor", "availableSeats" }`   | `201 { "event": {...} }`                                                 |
+| `PUT /events/:id`            | `{ "name", "venue", "city", "category", "startsAt", "ticketPriceMinor" }`                     | `200 { "event": {...} }`                                                 |
+| `DELETE /events/:id`         | Empty                                                                                         | `204`; `409 EVENT_HAS_BOOKINGS` if booking history exists                |
+| `POST /events/:id/add-seats` | `{ "seats": 5 }`                                                                              | `200 { "event": {...} }`                                                 |
+| `POST /events/:id/book`      | `{ "tickets": 2 }`                                                                            | `201 { "booking": {...} }`                                               |
 
-Search accepts `name`, `venue`, and `category` (case-insensitive partial matches), `startsAfter` and `startsBefore` (inclusive ISO timestamps), and `minPriceMinor` and `maxPriceMinor` (inclusive non-negative integers). Date and price range starts must not exceed their corresponding ends. Search results may include past events; `GET /events` only returns future events.
+Search accepts `name`, `venue`, `city`, and `category` (case-insensitive partial matches), `startsAfter` and `startsBefore` (inclusive ISO timestamps), and `minPriceMinor` and `maxPriceMinor` (inclusive non-negative integers). Date and price range starts must not exceed their corresponding ends. Search results may include past events; `GET /events` only returns future events (and accepts an optional case-insensitive `city` filter for city recommendations).
 
-Create and update require non-empty names and venue (maximum 200 characters), a non-empty category (maximum 100), a timezone-qualified timestamp, and a non-negative integer price. Seat and ticket quantities must be positive whole numbers. Creation allows zero available seats.
+Create and update require non-empty names and venue (maximum 200 characters), a non-empty city and category (maximum 100), a timezone-qualified timestamp, and a non-negative integer price. Seat and ticket quantities must be positive whole numbers. Creation allows zero available seats.
 
 ## Bookings
 
@@ -49,6 +49,16 @@ A booking response contains `id`, `userId`, `eventId`, `tickets`, `totalPriceMin
 | `POST /bookings/:id/cancel` | Empty   | `200 { "booking": { "id", "eventId", "tickets", "status": "cancelled" } }` |
 
 Booking fails with `409 INSUFFICIENT_SEATS` when inventory is too low and `409 EVENT_ALREADY_STARTED` after the event begins. Cancellation restores inventory once. A booking owned by another user returns `404 NOT_FOUND`; a repeated cancellation returns `409 BOOKING_ALREADY_CANCELLED`.
+
+## Users (admin only)
+
+| Method and path    | Request                                                 | Success                                                                                          |
+| ------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `GET /users`       | Empty                                                   | `200 { "users": [{ "id", "name", "email", "city", "role", "createdAt", "bookingCount" }] }`      |
+| `PUT /users/:id`   | `{ "name", "city", "role" }` (`user` or `admin`)        | `200 { "user": { "id", "name", "email", "city", "role", "createdAt" } }`                         |
+| `DELETE /users/:id`| Empty                                                   | `204`; `409 CANNOT_DELETE_SELF` for own account, `409 USER_HAS_BOOKINGS` if booking history exists |
+
+Admins cannot remove their own `admin` role (`409 CANNOT_DEMOTE_SELF`) or delete their own account. Password hashes are never returned.
 
 ## Common status codes
 
