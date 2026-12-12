@@ -47,6 +47,9 @@ pnpm --filter @incubyte/api lint
 pnpm --filter @incubyte/api typecheck
 pnpm --filter @incubyte/api build
 pnpm --filter @incubyte/api test
+pnpm --filter @incubyte/web test
+pnpm --filter @incubyte/web lint
+pnpm --filter @incubyte/web typecheck
 ```
 
 Tests use the dedicated `incubyte_test` PostgreSQL database. They reset its tables, so never point `DATABASE_URL_TEST` at data you need to keep. The tests include real PostgreSQL concurrency checks for booking and cancellation.

@@ -1,69 +1,187 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles, TicketCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+const experiences = [
+  {
+    name: 'Live music',
+    note: 'Feel the room change.',
+    image:
+      'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1100&q=85',
+  },
+  {
+    name: 'Food & drink',
+    note: 'Find a new favorite.',
+    image:
+      'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1100&q=85',
+  },
+  {
+    name: 'Ideas & culture',
+    note: 'Leave with a new thought.',
+    image:
+      'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1100&q=85',
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main>
+      <div className="announcement">
+        <span>For the nights you’ll talk about tomorrow</span>
+        <ArrowRight size={14} aria-hidden="true" />
+      </div>
+      <header className="site-header">
+        <Link className="wordmark" href="/" aria-label="Events home">
+          <span className="wordmark-icon" aria-hidden="true">
+            e
+          </span>{' '}
+          events
+        </Link>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <a href="#experiences">Find your kind of night</a>
+          <a href="#how-it-works">How it works</a>
+        </nav>
+        <div className="header-actions">
+          <Link className="header-signin" href="/login">
+            Sign in
+          </Link>
+          <Button render={<Link href="/register" />} className="header-join">
+            Get started <ArrowUpRight aria-hidden="true" />
+          </Button>
+        </div>
+      </header>
+
+      <section className="hero-section" aria-labelledby="hero-heading">
+        <div className="hero-copy">
+          <h1 id="hero-heading">
+            Make a night <em>of it.</em>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="hero-description">
+            Find the little room with the big sound. The table you’ll want to come back to. The
+            thing you didn’t know you were looking for.
+          </p>
+          <div className="hero-actions">
+            <Button render={<Link href="/register" />} className="hero-button">
+              Create an account <ArrowUpRight aria-hidden="true" />
+            </Button>
+            <a className="hero-discover" href="#experiences">
+              <span className="discover-icon">
+                <ArrowDown size={16} />
+              </span>{' '}
+              Take a look around
+            </a>
+          </div>
+          <p className="hero-aside">Good plans. Great stories. Yours to make.</p>
+        </div>
+        <div
+          className="hero-image"
+          role="img"
+          aria-label="A crowd gathered together at a live music event"
+        >
+          <div className="hero-image-shade" />
+          <div className="photo-stamp">
+            <span>GO WHERE</span>
+            <span>THE NIGHT</span>
+            <span>TAKES YOU</span>
+          </div>
+          <div className="hero-photo-caption">
+            <span className="caption-line" />A little more out there
+          </div>
+        </div>
+        <div className="hero-side-note" aria-hidden="true">
+          GOOD THINGS HAPPEN OUT THERE
+        </div>
+      </section>
+
+      <section className="experience-section" id="experiences" aria-labelledby="experience-heading">
+        <div className="section-heading">
+          <div>
+            <h2 id="experience-heading">
+              What sounds like <em>you?</em>
+            </h2>
+          </div>
+          <p className="section-intro">
+            Some nights call for a crowd. Others call for a candlelit corner. Start wherever you
+            like.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="experience-list">
+          {experiences.map((experience) => (
+            <div className="experience-item" key={experience.name}>
+              <span
+                className="experience-photo"
+                style={{ backgroundImage: `url('${experience.image}')` }}
+                aria-hidden="true"
+              />
+              <span className="experience-name">{experience.name}</span>
+              <span className="experience-note">{experience.note}</span>
+            </div>
+          ))}
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
+        <div className="how-intro">
+          <TicketCheck size={24} strokeWidth={1.5} aria-hidden="true" />
+          <h2 id="how-heading">
+            The good part is
+            <br />
+            <em>getting there.</em>
+          </h2>
+          <p>When something catches your eye, booking your place should be the easy bit.</p>
+          <Link className="text-link" href="/register">
+            Make an account <ArrowUpRight size={16} />
+          </Link>
+        </div>
+        <ol className="how-steps">
+          <li>
+            <span>01</span>
+            <div>
+              <h3>Find your thing</h3>
+              <p>Explore moments made for the way you like to spend your time.</p>
+            </div>
+          </li>
+          <li>
+            <span>02</span>
+            <div>
+              <h3>Save your spot</h3>
+              <p>Choose how many tickets you need and book in a few simple steps.</p>
+            </div>
+          </li>
+          <li>
+            <span>03</span>
+            <div>
+              <h3>Make it a story</h3>
+              <p>Your plans are set. The rest is up to the evening.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section className="closing-section">
+        <p>There’s more to the city than your usual.</p>
+        <h2>
+          Go find your <em>something.</em>
+        </h2>
+        <Button render={<Link href="/register" />} className="closing-button">
+          Let’s make plans <ArrowUpRight aria-hidden="true" />
+        </Button>
+        <Sparkles className="closing-spark" aria-hidden="true" />
+      </section>
+
+      <footer className="site-footer">
+        <Link className="wordmark" href="/" aria-label="Events home">
+          <span className="wordmark-icon" aria-hidden="true">
+            e
+          </span>{' '}
+          events
+        </Link>
+        <span>Make room for a good time.</span>
+        <div>
+          <Link href="/login">Sign in</Link>
+          <Link href="/register">Create an account</Link>
+        </div>
+      </footer>
+    </main>
   );
 }
