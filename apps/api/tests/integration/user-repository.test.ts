@@ -54,6 +54,30 @@ describe('createUser', () => {
     ).rejects.toBeInstanceOf(DuplicateEmailError);
   });
 
+  it('normalizes email addresses before storing and looking up', async () => {
+    const user = await createUser(pool, {
+      email: '  Mixed@Example.COM  ',
+      passwordHash: 'argon2-hash',
+    });
+
+    expect(user.email).toBe('mixed@example.com');
+    await expect(findUserByEmail(pool, 'MIXED@EXAMPLE.COM')).resolves.toEqual(user);
+  });
+
+  it('treats email addresses case-insensitively for duplicates', async () => {
+    await createUser(pool, {
+      email: 'Case@Example.com',
+      passwordHash: 'first-hash',
+    });
+
+    await expect(
+      createUser(pool, {
+        email: 'case@example.COM',
+        passwordHash: 'second-hash',
+      }),
+    ).rejects.toBeInstanceOf(DuplicateEmailError);
+  });
+
   it('leaves the original user unchanged when a duplicate is rejected', async () => {
     const original = await createUser(pool, {
       email: 'unchanged@example.com',

@@ -39,7 +39,7 @@ export async function createUser(db: Queryable, input: CreateUserInput): Promise
       `INSERT INTO users (email, password_hash)
        VALUES ($1, $2)
        RETURNING ${userColumns}`,
-      [input.email, input.passwordHash],
+      [normalizeEmail(input.email), input.passwordHash],
     );
 
     const row = result.rows[0];
@@ -60,7 +60,7 @@ export async function createUser(db: Queryable, input: CreateUserInput): Promise
 
 export async function findUserByEmail(db: Queryable, email: string): Promise<User | null> {
   const result = await db.query<UserRow>(`SELECT ${userColumns} FROM users WHERE email = $1`, [
-    email,
+    normalizeEmail(email),
   ]);
 
   const row = result.rows[0];
@@ -72,6 +72,10 @@ export async function findUserById(db: Queryable, id: string): Promise<User | nu
 
   const row = result.rows[0];
   return row ? toUser(row) : null;
+}
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
 }
 
 function toUser(row: UserRow): User {
