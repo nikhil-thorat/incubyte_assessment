@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowUpRight, Check, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { ArrowUpRight, Check, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 type AuthMode = 'login' | 'register';
@@ -72,11 +72,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         return;
       }
 
-      setNotice(
-        isRegister
-          ? 'Your account is ready. Here’s to a night worth remembering.'
-          : 'You’re signed in. Your next great night out starts here.',
-      );
+      setNotice(isRegister ? 'Account created.' : 'Signed in.');
     } catch {
       setApiError('We couldn’t reach the service. Check your connection and try again.');
     } finally {
@@ -86,16 +82,12 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <section className="auth-panel" aria-labelledby="auth-heading">
-      <Link href="/" className="auth-back-link">
-        <ArrowLeft size={15} aria-hidden="true" /> Back to home
-      </Link>
-
       <div className="auth-heading-block">
-        <h1 id="auth-heading">{isRegister ? 'A little more living.' : 'Good to have you back.'}</h1>
+        <h1 id="auth-heading">{isRegister ? 'Create account' : 'Sign in'}</h1>
         <p>
           {isRegister
-            ? 'Create an account and make room for something memorable.'
-            : 'Sign in and get back to making plans.'}
+            ? 'Use your email and choose a password.'
+            : 'Enter the email and password for your account.'}
         </p>
       </div>
 
@@ -104,9 +96,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
           <span className="success-mark" aria-hidden="true">
             <Check size={16} />
           </span>
-          <p>{notice}</p>
-          <Link href="/" className="text-link">
-            Return to the home page <ArrowUpRight size={16} aria-hidden="true" />
+          <p>{isRegister ? 'Your account is ready to browse events.' : notice}</p>
+          <Link href="/events" className="text-link">
+            Browse events <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
       ) : (
@@ -197,7 +189,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </p>
         </form>
       )}
-      <p className="auth-footnote">A good plan is closer than you think.</p>
     </section>
   );
 }

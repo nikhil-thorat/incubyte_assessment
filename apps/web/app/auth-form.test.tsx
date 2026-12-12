@@ -43,7 +43,9 @@ describe('registration form', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect((await screen.findByRole('status')).textContent).toContain('Your account is ready.');
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Your account is ready to browse events.',
+    );
     expect(globalThis.fetch).toHaveBeenCalledWith(
       expect.stringContaining('/api/auth/register'),
       expect.objectContaining({ credentials: 'include' }),

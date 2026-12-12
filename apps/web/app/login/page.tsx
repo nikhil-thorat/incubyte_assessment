@@ -1,31 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import AuthForm from '../auth-form';
 
 export const metadata: Metadata = {
   title: 'Sign in',
-  description: 'Sign in to your event account.',
+  description: 'Sign in to browse and book events.',
 };
 
 export default function LoginPage() {
   return (
     <main className="auth-page">
-      <div className="auth-visual auth-visual-login">
-        <Link className="wordmark wordmark-light" href="/">
-          <span className="wordmark-icon" aria-hidden="true">
-            e
-          </span>{' '}
-          events
+      <header className="auth-masthead">
+        <Link className="event-wordmark" href="/" aria-label="Events home">
+          <span className="brand-ticket" aria-hidden="true" />
+          <span>Events</span>
         </Link>
-        <div className="visual-caption">
-          <p>Make space for a little wonder.</p>
-          <Link href="/register">
-            Start with an account <ArrowUpRight size={16} />
-          </Link>
-        </div>
-        <span className="visual-credit">A city full of possibilities</span>
-      </div>
+        <Link href="/events">Browse events</Link>
+      </header>
       <AuthForm mode="login" />
     </main>
   );

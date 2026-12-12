@@ -18,13 +18,14 @@ An event ticket booking system for discovering upcoming events, booking availabl
 
 - Registration and login use email and password.
 - The backend sets an HttpOnly authentication cookie; browser requests must include credentials.
-- Event discovery, booking, personal bookings, and administrator event management are planned capabilities. This implementation slice covers the public landing page and authentication only.
+- Authenticated users can browse upcoming events and filter by name, venue, category, date range, and ticket price. Event booking, personal bookings, and administrator event management remain planned capabilities.
+- The event routes require an authenticated session; signed-out visitors receive a sign-in path.
 - The product name and any brand assets are undecided.
 
 ## Evidence on Hand
 
 - The API and assessment requirements are documented in the root `spec.md`.
-- No real event listings, testimonials, customer logos, or photography assets are supplied. Public-facing content must not imply otherwise. Current editorial photography is illustrative and loaded from Unsplash.
+- Event listings and availability come from the API. No testimonials, customer logos, or event photography assets are supplied. Public-facing content must not imply otherwise.
 
 ## Product Principles
 
