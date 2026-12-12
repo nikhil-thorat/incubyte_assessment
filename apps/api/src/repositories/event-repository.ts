@@ -42,6 +42,11 @@ export type EventSearchFilters = {
   maxPriceMinor?: number;
 };
 
+export type SeatReservation = {
+  id: string;
+  ticketPriceMinor: number;
+};
+
 export class DuplicateEventCodeError extends Error {
   constructor() {
     super('An event with this code already exists.');
@@ -139,6 +144,49 @@ export async function addSeats(db: Queryable, id: string, seats: number): Promis
 
   const row = result.rows[0];
   return row ? toEvent(row) : null;
+}
+
+export async function reserveSeats(
+  db: Queryable,
+  id: string,
+  tickets: number,
+): Promise<SeatReservation | null> {
+  const result = await db.query<{
+    id: string;
+    ticket_price_minor: number;
+  }>(
+    `UPDATE events
+        SET available_seats = available_seats - $1,
+            updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2
+        AND available_seats >= $1
+        AND starts_at > CURRENT_TIMESTAMP
+      RETURNING id, ticket_price_minor`,
+    [tickets, id],
+  );
+
+  const row = result.rows[0];
+
+  if (!row) {
+    return null;
+  }
+
+  return {
+    id: row.id,
+    ticketPriceMinor: row.ticket_price_minor,
+  };
+}
+
+export async function restoreSeats(db: Queryable, id: string, tickets: number): Promise<boolean> {
+  const result = await db.query(
+    `UPDATE events
+        SET available_seats = available_seats + $1,
+            updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2`,
+    [tickets, id],
+  );
+
+  return result.rowCount === 1;
 }
 
 export async function deleteEvent(db: Queryable, id: string): Promise<boolean> {

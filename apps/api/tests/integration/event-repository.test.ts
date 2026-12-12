@@ -8,6 +8,8 @@ import {
   deleteEvent,
   findEventById,
   listUpcomingEvents,
+  reserveSeats,
+  restoreSeats,
   searchEvents,
   updateEvent,
   type CreateEventInput,
@@ -122,6 +124,68 @@ describe('addSeats', () => {
 
   it('returns null when no event matches', async () => {
     await expect(addSeats(pool, '00000000-0000-0000-0000-000000000000', 5)).resolves.toBeNull();
+  });
+});
+
+describe('reserveSeats', () => {
+  it('decrements seats and returns the booking price', async () => {
+    const event = await createEvent(
+      pool,
+      eventInput({ availableSeats: 10, ticketPriceMinor: 50000 }),
+    );
+
+    await expect(reserveSeats(pool, event.id, 3)).resolves.toEqual({
+      id: event.id,
+      ticketPriceMinor: 50000,
+    });
+    await expect(findEventById(pool, event.id)).resolves.toMatchObject({
+      availableSeats: 7,
+    });
+  });
+
+  it('does not decrement when there are not enough seats', async () => {
+    const event = await createEvent(pool, eventInput({ availableSeats: 2 }));
+
+    await expect(reserveSeats(pool, event.id, 3)).resolves.toBeNull();
+    await expect(findEventById(pool, event.id)).resolves.toMatchObject({
+      availableSeats: 2,
+    });
+  });
+
+  it('does not decrement after the event starts', async () => {
+    const event = await createEvent(
+      pool,
+      eventInput({
+        availableSeats: 10,
+        startsAt: new Date(Date.now() - 86_400_000),
+      }),
+    );
+
+    await expect(reserveSeats(pool, event.id, 1)).resolves.toBeNull();
+    await expect(findEventById(pool, event.id)).resolves.toMatchObject({
+      availableSeats: 10,
+    });
+  });
+
+  it('returns null for a missing event', async () => {
+    await expect(reserveSeats(pool, '00000000-0000-0000-0000-000000000000', 1)).resolves.toBeNull();
+  });
+});
+
+describe('restoreSeats', () => {
+  it('increments seats', async () => {
+    const event = await createEvent(pool, eventInput({ availableSeats: 10 }));
+
+    await expect(restoreSeats(pool, event.id, 3)).resolves.toBe(true);
+    await expect(findEventById(pool, event.id)).resolves.toMatchObject({
+      availableSeats: 13,
+    });
+  });
+
+  it('returns false for a missing event', async () => {
+    await expect(restoreSeats(pool, '00000000-0000-0000-0000-000000000000', 1)).resolves.toBe(
+      false,
+    );
   });
 });
 

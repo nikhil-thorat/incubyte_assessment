@@ -4,6 +4,7 @@ import {
   cancelBooking,
   createBooking,
   findBookingById,
+  findBookingByIdForUser,
   listBookingsByUser,
 } from '../../src/repositories/booking-repository.js';
 import { createEvent, type CreateEventInput } from '../../src/repositories/event-repository.js';
@@ -90,6 +91,44 @@ describe('findBookingById', () => {
 
   it('returns null when no booking matches', async () => {
     await expect(findBookingById(pool, '00000000-0000-0000-0000-000000000000')).resolves.toBeNull();
+  });
+});
+
+describe('findBookingByIdForUser', () => {
+  it('returns the booking for its owner', async () => {
+    const { user, event } = await createFixtures();
+    const booking = await createBooking(pool, {
+      userId: user.id,
+      eventId: event.id,
+      tickets: 1,
+      totalPriceMinor: 50000,
+    });
+
+    await expect(findBookingByIdForUser(pool, booking.id, user.id)).resolves.toEqual(booking);
+  });
+
+  it('returns null for another user booking', async () => {
+    const { user, event } = await createFixtures();
+    const otherUser = await createUser(pool, {
+      email: 'other@example.com',
+      passwordHash: 'argon2-hash',
+    });
+    const booking = await createBooking(pool, {
+      userId: user.id,
+      eventId: event.id,
+      tickets: 1,
+      totalPriceMinor: 50000,
+    });
+
+    await expect(findBookingByIdForUser(pool, booking.id, otherUser.id)).resolves.toBeNull();
+  });
+
+  it('returns null for a missing booking', async () => {
+    const { user } = await createFixtures();
+
+    await expect(
+      findBookingByIdForUser(pool, '00000000-0000-0000-0000-000000000000', user.id),
+    ).resolves.toBeNull();
   });
 });
 

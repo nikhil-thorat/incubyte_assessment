@@ -100,6 +100,20 @@ export async function findBookingById(db: Queryable, id: string): Promise<Bookin
   return row ? toBooking(row) : null;
 }
 
+export async function findBookingByIdForUser(
+  db: Queryable,
+  id: string,
+  userId: string,
+): Promise<Booking | null> {
+  const result = await db.query<BookingRow>(
+    `SELECT ${bookingColumns} FROM bookings WHERE id = $1 AND user_id = $2`,
+    [id, userId],
+  );
+
+  const row = result.rows[0];
+  return row ? toBooking(row) : null;
+}
+
 export async function listBookingsByUser(
   db: Queryable,
   userId: string,
