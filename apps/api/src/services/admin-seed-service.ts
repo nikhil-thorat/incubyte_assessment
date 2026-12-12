@@ -34,7 +34,7 @@ export async function seedAdmin(db: Queryable, input: SeedAdminInput): Promise<S
     const user = await createAdmin(db, {
       name: input.name?.trim() || 'Admin',
       email: input.email,
-      city: input.city?.trim() || 'Bangalore',
+      city: input.city?.trim() || 'Pune',
       passwordHash,
     });
     return { user: toPublicUser(user), created: true };

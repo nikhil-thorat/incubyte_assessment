@@ -32,7 +32,7 @@ describe('seedAdmin', () => {
     expect(result.user).toMatchObject({
       name: 'Admin',
       email: 'admin@example.com',
-      city: 'Bangalore',
+      city: 'Pune',
       role: 'admin',
     });
     expect(Object.keys(result.user).sort()).toEqual([
