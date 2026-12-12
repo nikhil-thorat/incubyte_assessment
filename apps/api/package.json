@@ -14,8 +14,10 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "argon2": "0.45.2",
     "dotenv": "18.0.10",
     "express": "5.3.0",
+    "jose": "6.3.1",
     "pg": "8.23.1",
     "pino": "10.4.0",
     "zod": "4.6.7"
