@@ -1,23 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import AuthForm from '../auth-form';
+import AuthPage from '../auth-page';
 
 export const metadata: Metadata = {
   title: 'Sign in',
-  description: 'Sign in to browse and book events.',
+  description: 'Sign in to discover events and make plans with your community.',
 };
 
 export default function LoginPage() {
-  return (
-    <main className="auth-page">
-      <header className="auth-masthead">
-        <Link className="event-wordmark" href="/" aria-label="Events home">
-          <span className="brand-ticket" aria-hidden="true" />
-          <span>Events</span>
-        </Link>
-        <Link href="/events">Browse events</Link>
-      </header>
-      <AuthForm mode="login" />
-    </main>
-  );
+  return <AuthPage mode="login" />;
 }

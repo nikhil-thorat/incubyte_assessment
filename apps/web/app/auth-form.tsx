@@ -83,11 +83,11 @@ export default function AuthForm({ mode }: AuthFormProps) {
   return (
     <section className="auth-panel" aria-labelledby="auth-heading">
       <div className="auth-heading-block">
-        <h1 id="auth-heading">{isRegister ? 'Create account' : 'Sign in'}</h1>
+        <h1 id="auth-heading">{isRegister ? 'Join the community' : 'Welcome back'}</h1>
         <p>
           {isRegister
-            ? 'Use your email and choose a password.'
-            : 'Enter the email and password for your account.'}
+            ? 'Create your account to find events worth sharing.'
+            : 'Sign in to see what’s coming up and pick up where you left off.'}
         </p>
       </div>
 

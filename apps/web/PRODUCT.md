@@ -12,7 +12,7 @@ People looking for upcoming events who want to choose an experience and book tic
 
 ## Product Purpose
 
-An event ticket booking system for discovering upcoming events, booking available seats, and managing personal bookings. Success means users can find an event, book the requested number of tickets, and understand the status of their booking.
+A community-first event ticket booking experience: help people discover shared interests, meet through events, book available seats, and manage their personal bookings. Success means users find an event that fits them, can clearly see its details and availability, and understand the status of their booking.
 
 ## Capabilities and Constraints
 
@@ -20,6 +20,7 @@ An event ticket booking system for discovering upcoming events, booking availabl
 - The backend sets an HttpOnly authentication cookie; browser requests must include credentials.
 - Authenticated users can browse upcoming events and filter by name, venue, category, date range, and ticket price. Event booking, personal bookings, and administrator event management remain planned capabilities.
 - The event routes require an authenticated session; signed-out visitors receive a sign-in path.
+- Event listings are supplied by the API and currently have no popularity ranking or event-specific photography. Featured sections use upcoming events in API order; community photography communicates the product purpose and does not stand in for event images.
 - The product name and any brand assets are undecided.
 
 ## Evidence on Hand

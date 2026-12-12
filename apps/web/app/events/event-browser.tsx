@@ -2,8 +2,11 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, RotateCw, Ticket } from 'lucide-react';
+import { ArrowRight, RotateCw } from 'lucide-react';
 import { EventApiError, getEvents, type Event, type EventFilters } from '@/lib/events';
+import SiteFooter from '@/components/site-footer';
+import SiteHeader from '@/components/site-header';
+import { EventRail } from '../featured-events';
 
 interface Filters {
   name: string;
@@ -58,19 +61,37 @@ function asApiFilters(filters: Filters): EventFilters {
   };
 }
 
-export default function EventBrowser() {
+export default function EventBrowser({ initialName = '' }: { initialName?: string }) {
   const [events, setEvents] = useState<Event[]>([]);
+  const [featuredEvents, setFeaturedEvents] = useState<Event[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [filters, setFilters] = useState<Filters>({ ...emptyFilters, name: initialName });
   const [isLoading, setIsLoading] = useState(true);
-  const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(Boolean(initialName));
   const [error, setError] = useState('');
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [formError, setFormError] = useState('');
 
   useEffect(() => {
-    void loadEvents();
-  }, []);
+    async function initialize() {
+      setIsLoading(true);
+      setError('');
+      setNeedsSignIn(false);
+      try {
+        const upcoming = await getEvents();
+        setFeaturedEvents(upcoming.slice(0, 6));
+        setCategories([...new Set(upcoming.map((event) => event.category))].sort((a, b) => a.localeCompare(b)));
+        setEvents(initialName ? await getEvents({ name: initialName }) : upcoming);
+      } catch (cause) {
+        setNeedsSignIn(cause instanceof EventApiError && cause.status === 401);
+        setError(cause instanceof EventApiError ? cause.message : 'Check your connection and try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    void initialize();
+  }, [initialName]);
 
   const eventCount = events.length;
 
@@ -139,119 +160,108 @@ export default function EventBrowser() {
     await loadEvents();
   }
 
+  async function chooseCategory(category: string) {
+    const next = { ...filters, category };
+    setFilters(next);
+    setHasSearched(Boolean(category));
+    await loadEvents(asApiFilters(next));
+  }
+
   return (
     <main className="events-page">
-      <header className="event-header">
-        <Link className="event-wordmark" href="/" aria-label="Events home">
-          <span className="brand-ticket" aria-hidden="true" />
-          <span>Events</span>
-        </Link>
-        <nav aria-label="Main navigation">
-          <Link aria-current="page" href="/events">
-            Browse
-          </Link>
-          <Link href="/login">Sign in</Link>
-        </nav>
-      </header>
+      <SiteHeader active="explore" />
+
+      {needsSignIn ? (
+        <section className="featured-section" aria-label="Top events">
+          <div className="featured-heading">
+            <div><h2>Top events</h2><p>The next few dates to look forward to.</p></div>
+          </div>
+          <div className="featured-gate" role="region" aria-labelledby="featured-signin-heading">
+            <div>
+              <h3 id="featured-signin-heading">Sign in to see what’s coming up.</h3>
+              <p>Find plans to share and people to meet.</p>
+            </div>
+            <Link href="/login">Sign in <ArrowRight size={16} /></Link>
+          </div>
+        </section>
+      ) : (
+        <EventRail events={featuredEvents} />
+      )}
 
       <section className="event-intro" aria-labelledby="events-heading">
         <div className="event-intro-copy">
-          <h1 id="events-heading">Upcoming events</h1>
-          <p>Search by event, venue, category, date, or ticket price.</p>
+          <h1 id="events-heading">Find your people, out there.</h1>
+          <p>Start with what you like. We’ll help you find something to share.</p>
         </div>
-        <Ticket className="event-intro-mark" strokeWidth={1.2} aria-hidden="true" />
+        <Link className="event-intro-link" href="/register">Join the community <ArrowRight size={16} /></Link>
       </section>
 
       <form className="event-filter-form" onSubmit={handleSearch} noValidate>
-        <div className="filter-field filter-name">
-          <label htmlFor="filter-name">Event name</label>
-          <input
-            id="filter-name"
-            name="name"
-            value={filters.name}
-            onChange={(event) => handleFilterChange('name', event.target.value)}
-            placeholder="Search by name"
-          />
-        </div>
-        <div className="filter-field filter-venue">
-          <label htmlFor="filter-venue">Venue</label>
-          <input
-            id="filter-venue"
-            name="venue"
-            value={filters.venue}
-            onChange={(event) => handleFilterChange('venue', event.target.value)}
-            placeholder="Search venue"
-          />
-        </div>
-        <div className="filter-field filter-category">
-          <label htmlFor="filter-category">Category</label>
-          <select
-            id="filter-category"
-            name="category"
-            value={filters.category}
-            onChange={(event) => handleFilterChange('category', event.target.value)}
-          >
-            <option value="">Every category</option>
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="filter-field">
-          <label htmlFor="filter-start">From</label>
-          <input
-            id="filter-start"
-            name="startsAfter"
-            type="date"
-            value={filters.startsAfter}
-            onChange={(event) => handleFilterChange('startsAfter', event.target.value)}
-          />
-        </div>
-        <div className="filter-field">
-          <label htmlFor="filter-end">To</label>
-          <input
-            id="filter-end"
-            name="startsBefore"
-            type="date"
-            value={filters.startsBefore}
-            onChange={(event) => handleFilterChange('startsBefore', event.target.value)}
-          />
-        </div>
-        <div className="filter-field price-filter">
-          <label htmlFor="filter-min-price">Price range (₹)</label>
-          <div className="price-inputs">
+        <div className="filter-primary">
+          <div className="filter-field filter-name">
+            <label htmlFor="filter-name">What are you looking for?</label>
             <input
-              id="filter-min-price"
-              aria-label="Minimum price"
-              inputMode="decimal"
-              min="0"
-              name="minPrice"
-              onChange={(event) => handleFilterChange('minPrice', event.target.value)}
-              placeholder="Min"
-              step="0.01"
-              type="number"
-              value={filters.minPrice}
-            />
-            <span aria-hidden="true">to</span>
-            <input
-              aria-label="Maximum price"
-              inputMode="decimal"
-              min="0"
-              name="maxPrice"
-              onChange={(event) => handleFilterChange('maxPrice', event.target.value)}
-              placeholder="Max"
-              step="0.01"
-              type="number"
-              value={filters.maxPrice}
+              id="filter-name"
+              name="name"
+              value={filters.name}
+              onChange={(event) => handleFilterChange('name', event.target.value)}
+              placeholder="Search event names"
+              aria-label="Search events"
             />
           </div>
+          <div className="filter-field filter-venue">
+            <label htmlFor="filter-venue">Where?</label>
+            <input
+              id="filter-venue"
+              name="venue"
+              value={filters.venue}
+              onChange={(event) => handleFilterChange('venue', event.target.value)}
+              placeholder="Search venues"
+            />
+          </div>
+          <button className="filter-submit" type="submit" disabled={isLoading}>
+            {isLoading && hasSearched ? 'Searching…' : 'Find events'}
+            {!isLoading && <ArrowRight size={16} aria-hidden="true" />}
+          </button>
         </div>
-        <button className="filter-submit" type="submit" disabled={isLoading}>
-          {isLoading && hasSearched ? 'Searching…' : 'Apply filters'}
-          {!isLoading && <ArrowRight size={16} aria-hidden="true" />}
-        </button>
+        <div className="filter-more">
+          <div className="filter-field filter-category">
+            <label htmlFor="filter-category">Category</label>
+            <select
+              id="filter-category"
+              name="category"
+              value={filters.category}
+              onChange={(event) => handleFilterChange('category', event.target.value)}
+            >
+              <option value="">Every category</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>{category}</option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-field">
+            <label htmlFor="filter-start">From</label>
+            <input id="filter-start" name="startsAfter" type="date" value={filters.startsAfter}
+              onChange={(event) => handleFilterChange('startsAfter', event.target.value)} />
+          </div>
+          <div className="filter-field">
+            <label htmlFor="filter-end">To</label>
+            <input id="filter-end" name="startsBefore" type="date" value={filters.startsBefore}
+              onChange={(event) => handleFilterChange('startsBefore', event.target.value)} />
+          </div>
+          <div className="filter-field price-filter">
+            <label htmlFor="filter-min-price">Price range (₹)</label>
+            <div className="price-inputs">
+              <input id="filter-min-price" aria-label="Minimum price" inputMode="decimal" min="0"
+                name="minPrice" onChange={(event) => handleFilterChange('minPrice', event.target.value)}
+                placeholder="Min" step="0.01" type="number" value={filters.minPrice} />
+              <span aria-hidden="true">to</span>
+              <input aria-label="Maximum price" inputMode="decimal" min="0" name="maxPrice"
+                onChange={(event) => handleFilterChange('maxPrice', event.target.value)}
+                placeholder="Max" step="0.01" type="number" value={filters.maxPrice} />
+            </div>
+          </div>
+        </div>
         {formError && (
           <p className="filter-error" role="alert">
             {formError}
@@ -259,9 +269,20 @@ export default function EventBrowser() {
         )}
       </form>
 
+      {categories.length > 0 && (
+        <nav className="category-nav" aria-label="Browse by category">
+          <button type="button" aria-pressed={!filters.category} onClick={() => void chooseCategory('')}>All events</button>
+          {categories.map((category) => (
+            <button key={category} type="button" aria-pressed={filters.category === category} onClick={() => void chooseCategory(category)}>
+              {category}
+            </button>
+          ))}
+        </nav>
+      )}
+
       <section className="event-results" aria-label="Upcoming events">
         <div className="results-heading">
-          <h2>{hasSearched ? 'Matching events' : 'Coming up'}</h2>
+          <h2>{hasSearched ? 'Events for you' : 'Coming up'}</h2>
           {!isLoading && !error && (
             <p aria-live="polite">
               {eventCount} {eventCount === 1 ? 'event' : 'events'}
@@ -275,7 +296,7 @@ export default function EventBrowser() {
           </p>
         )}
 
-        {!isLoading && error && (
+        {!isLoading && error && !needsSignIn && (
           <div className="event-message" role="alert">
             <p>{needsSignIn ? 'Sign in to browse events.' : 'Events could not be loaded.'}</p>
             <span>
@@ -317,30 +338,27 @@ export default function EventBrowser() {
         )}
 
         {!isLoading && !error && events.length > 0 && (
-          <ol className="event-list">
-            {events.map((item) => {
+          <ol className="event-grid">
+            {events.map((item, index) => {
               const date = formatDate(item.startsAt);
               return (
-                <li className="event-row" key={item.id}>
-                  <time className="event-date" dateTime={item.startsAt}>
-                    <span>{date.weekday}</span>
-                    <strong>{date.day}</strong>
-                    <span>{date.month}</span>
-                  </time>
-                  <div className="event-description">
-                    <p className="event-category">{item.category}</p>
+                <li className="event-result" data-tone={index % 4} key={item.id}>
+                  <article>
+                    <div className="event-result-top">
+                      <p className="event-category">{item.category}</p>
+                      <time className="event-date" dateTime={item.startsAt}>
+                        <strong>{date.day}</strong><span>{date.month}</span>
+                      </time>
+                    </div>
                     <h3>{item.name}</h3>
-                    <p className="event-venue">
-                      {item.venue}
-                      <span>{date.time}</span>
-                    </p>
-                  </div>
-                  <p className={`event-seats${item.availableSeats === 0 ? ' sold-out' : ''}`}>
-                    {item.availableSeats === 0
-                      ? 'Sold out'
-                      : `${item.availableSeats.toLocaleString('en-IN')} seats left`}
-                  </p>
-                  <p className="event-price">{formatPrice(item.ticketPriceMinor)}</p>
+                    <p className="event-venue">{item.venue}<span>{date.weekday}, {date.time}</span></p>
+                    <div className="event-result-bottom">
+                      <p className={`event-seats${item.availableSeats === 0 ? ' sold-out' : ''}`}>
+                        {item.availableSeats === 0 ? 'Sold out' : `${item.availableSeats.toLocaleString('en-IN')} seats left`}
+                      </p>
+                      <p className="event-price">{formatPrice(item.ticketPriceMinor)} <span>per ticket</span></p>
+                    </div>
+                  </article>
                 </li>
               );
             })}
@@ -348,10 +366,8 @@ export default function EventBrowser() {
         )}
       </section>
 
-      <footer className="events-footer">
-        <Link href="/">Home</Link>
-        <span>Prices are shown per ticket.</span>
-      </footer>
+      <p className="price-note">Prices are shown per ticket in Indian rupees.</p>
+      <SiteFooter />
     </main>
   );
 }

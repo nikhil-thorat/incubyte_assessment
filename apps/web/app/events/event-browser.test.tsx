@@ -31,10 +31,10 @@ describe('event browser', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ events: [event] }));
     render(<EventBrowser />);
 
-    expect(await screen.findByText('Harbour Lights')).toBeTruthy();
-    expect(screen.getByText('The Glasshouse')).toBeTruthy();
-    expect(screen.getByText('₹50.00')).toBeTruthy();
-    expect(screen.getByText('18 seats left')).toBeTruthy();
+    expect((await screen.findAllByText('Harbour Lights')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('The Glasshouse').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('₹50.00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('18 seats left').length).toBeGreaterThan(0);
     expect(globalThis.fetch).toHaveBeenCalledWith(
       expect.stringContaining('/api/events'),
       expect.objectContaining({ credentials: 'include' }),
@@ -47,13 +47,13 @@ describe('event browser', () => {
       .mockResolvedValueOnce(jsonResponse({ events: [event] }))
       .mockResolvedValueOnce(jsonResponse({ events: [event] }));
     render(<EventBrowser />);
-    await screen.findByText('Harbour Lights');
+    await screen.findAllByText('Harbour Lights');
 
     fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'Music' } });
     fireEvent.change(screen.getByLabelText('Minimum price'), { target: { value: '40' } });
     fireEvent.change(screen.getByLabelText('From'), { target: { value: '2031-04-01' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-    await screen.findByText('Harbour Lights');
+    fireEvent.click(screen.getByRole('button', { name: 'Find events' }));
+    await screen.findAllByText('Harbour Lights');
 
     const [url] = request.mock.calls[1] ?? [];
     const params = new URL(String(url)).searchParams;
@@ -61,6 +61,15 @@ describe('event browser', () => {
     expect(params.get('category')).toBe('Music');
     expect(params.get('minPriceMinor')).toBe('4000');
     expect(params.get('startsAfter')).toBe(new Date('2031-04-01T00:00:00').toISOString());
+  });
+
+  it('starts with a name search passed from the landing page', async () => {
+    const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ events: [event] }));
+    render(<EventBrowser initialName="Harbour Lights" />);
+
+    expect((await screen.findAllByText('Harbour Lights')).length).toBeGreaterThan(0);
+    expect((screen.getByLabelText('Search events') as HTMLInputElement).value).toBe('Harbour Lights');
+    expect(String(request.mock.calls[1]?.[0])).toContain('/api/events/search?');
   });
 
   it('explains that event browsing requires sign-in', async () => {
@@ -72,9 +81,9 @@ describe('event browser', () => {
     );
     render(<EventBrowser />);
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Sign in to browse events.');
+    const gate = await screen.findByRole('region', { name: 'Sign in to see what’s coming up.' });
     expect(
-      within(screen.getByRole('alert')).getByRole('link', { name: 'Sign in' }).getAttribute('href'),
+      within(gate).getByRole('link', { name: 'Sign in' }).getAttribute('href'),
     ).toBe('/login');
   });
 
@@ -83,11 +92,11 @@ describe('event browser', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(jsonResponse({ events: [event] }));
     render(<EventBrowser />);
-    await screen.findByText('Harbour Lights');
+    await screen.findAllByText('Harbour Lights');
 
     fireEvent.change(screen.getByLabelText('Minimum price'), { target: { value: '80' } });
     fireEvent.change(screen.getByLabelText('Maximum price'), { target: { value: '40' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Find events' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain(
       'The minimum price must be lower than the maximum.',
@@ -100,10 +109,10 @@ describe('event browser', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(jsonResponse({ events: [event] }));
     render(<EventBrowser />);
-    await screen.findByText('Harbour Lights');
+    await screen.findAllByText('Harbour Lights');
 
     fireEvent.change(screen.getByLabelText('To'), { target: { value: '2020-04-30' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Find events' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain(
       'Choose an end date that includes an upcoming event.',
