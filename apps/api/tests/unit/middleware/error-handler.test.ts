@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { ConflictError } from '../../../src/errors/app-error.js';
 import { errorHandler } from '../../../src/middleware/error-handler.js';
 import { notFoundHandler } from '../../../src/middleware/not-found.js';
+import { requestId } from '../../../src/middleware/request-id.js';
+import { createCapturingLogger } from '../../helpers/logger.js';
 
 const logger = pino({ level: 'silent' });
 
@@ -59,6 +61,21 @@ describe('error handling', () => {
     expect(response.body).toEqual({
       error: { code: 'INTERNAL_ERROR', message: 'helpful development detail' },
     });
+  });
+
+  it('includes the request id when logging unexpected errors', async () => {
+    const { entries, logger: capturingLogger } = createCapturingLogger();
+    const app = express();
+    app.use(requestId);
+    app.get('/test', () => {
+      throw new Error('boom');
+    });
+    app.use(errorHandler({ includeErrorDetails: false, logger: capturingLogger }));
+
+    await request(app).get('/test').set('X-Request-Id', 'req-err');
+
+    const entry = entries.find((item) => item.msg === 'Unhandled error');
+    expect(entry?.requestId).toBe('req-err');
   });
 
   it('returns a consistent JSON body for unknown routes', async () => {

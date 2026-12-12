@@ -12,7 +12,7 @@ export function errorHandler({
   includeErrorDetails,
   logger,
 }: ErrorHandlerOptions): ErrorRequestHandler {
-  return (error, _request, response, _next) => {
+  return (error, request, response, _next) => {
     if (error instanceof AppError) {
       response.status(error.statusCode).json({
         error: { code: error.code, message: error.message },
@@ -20,7 +20,7 @@ export function errorHandler({
       return;
     }
 
-    logger.error({ err: error }, 'Unhandled error');
+    logger.error({ err: error, requestId: request.requestId }, 'Unhandled error');
 
     const message =
       includeErrorDetails && error instanceof Error
