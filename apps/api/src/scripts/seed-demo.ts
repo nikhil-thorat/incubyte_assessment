@@ -18,6 +18,18 @@ const DEMO_EVENTS = [
     venue: 'Indiranagar Convention Hall, Bengaluru',
     city: 'Bangalore',
     category: 'Conference',
+    description: `## About the conference
+
+A full-day, single-track gathering for engineers shipping React in production. Expect deep architecture walkthroughs, rendering performance case studies, and unscripted Q&A with maintainers.
+
+## Schedule highlights
+
+1. **10:00 AM** — Opening keynote: Server Components at scale
+2. **11:30 AM** — Eliminating hydration waterfalls in real apps
+3. **2:00 PM** — Compiler-first React & profiling live traces
+4. **4:15 PM** — Lightning talks & hallway track
+
+> Doors open at 9:15 AM with filter coffee and badge pickup. Bring a laptop if you plan to join the afternoon profiling lab.`,
     startsAt: new Date('2027-01-23T10:00:00+05:30'),
     ticketPriceMinor: 149900,
     availableSeats: 48,
@@ -28,6 +40,19 @@ const DEMO_EVENTS = [
     venue: 'Koramangala 4th Block, Bengaluru',
     city: 'Bangalore',
     category: 'Workshop',
+    description: `## Hands-on systems lab
+
+A small-room workshop focused on building fault-tolerant storage and coordination primitives from scratch. We pair short whiteboard sessions with timed coding exercises.
+
+## What you will build
+
+- Replicated log with leader election and heartbeat timeouts
+- Idempotent retry pipelines with fencing tokens
+- Deterministic failure injection harness for network partitions
+
+### Prerequisites
+
+Comfort with **Go, Rust, or TypeScript** and a working local toolchain. Seating is capped at 20 engineers so every pair gets direct review.`,
     startsAt: new Date('2027-02-06T09:30:00+05:30'),
     ticketPriceMinor: 249900,
     availableSeats: 20,
@@ -38,6 +63,17 @@ const DEMO_EVENTS = [
     venue: 'HSR Layout Sector 2, Bangalore',
     city: 'Bangalore',
     category: 'Meetup',
+    description: `## Evening talks for TypeScript builders
+
+Two focused 25-minute talks followed by open demos and conversation with local frontend and backend engineers.
+
+## Topics this month
+
+- Designing ergonomic, zero-cast API clients with inference
+- Speeding up monorepo typechecking in large workspaces
+- Open mic: bring a tricky type error and solve it live
+
+Entry is free — reserve your pass so we can plan seating and refreshments.`,
     startsAt: new Date('2027-02-14T18:00:00+05:30'),
     ticketPriceMinor: 0,
     availableSeats: 65,
@@ -48,6 +84,17 @@ const DEMO_EVENTS = [
     venue: 'HITEC City Tech Park, Hyderabad',
     city: 'Hyderabad',
     category: 'Conference',
+    description: `## Production infrastructure without the hype
+
+Platform engineers and SREs sharing real postmortems, multi-region Kubernetes patterns, and pragmatic observability setups that keep on-call quiet.
+
+## Key tracks
+
+- **Reliability** — progressive delivery, canary analysis, and blast-radius limits
+- **Observability** — OpenTelemetry pipelines and high-cardinality cost control
+- **Security** — workload identity, supply-chain signing, and runtime isolation
+
+> Lunch and afternoon tea are included with every attendee pass.`,
     startsAt: new Date('2027-02-20T09:00:00+05:30'),
     ticketPriceMinor: 120000,
     availableSeats: 80,
@@ -58,6 +105,17 @@ const DEMO_EVENTS = [
     venue: 'Gachibowli Innovation Hub, Hyderabad',
     city: 'Hyderabad',
     category: 'Hackathon',
+    description: `## Weekend build sprint
+
+Ship a working AI-powered developer tool or vertical workflow in 30 hours. Teams of 1 to 4 pitch live demos directly from their laptops — no slide decks allowed.
+
+## Rules & format
+
+1. Form teams on Saturday morning or arrive with your crew
+2. Build with any open-weight or hosted model API
+3. Three-minute live demo on Sunday afternoon
+
+All seats for this cohort are currently filled.`,
     startsAt: new Date('2027-03-06T08:30:00+05:30'),
     ticketPriceMinor: 49900,
     availableSeats: 0,
@@ -68,6 +126,15 @@ const DEMO_EVENTS = [
     venue: 'Teynampet Auditorium, Chennai',
     city: 'Chennai',
     category: 'Conference',
+    description: `## Low-level craft & performance
+
+A full-day conference dedicated to databases, compilers, networking, and runtime internals. Speakers walk through benchmarks, flamegraphs, and memory layouts line by line.
+
+## Featured sessions
+
+- Writing cache-friendly data structures for modern CPUs
+- Practical eBPF tracing in production Linux fleets
+- Lock-free queues: when they help and when they hurt`,
     startsAt: new Date('2027-03-13T10:00:00+05:30'),
     ticketPriceMinor: 99900,
     availableSeats: 42,
@@ -78,6 +145,17 @@ const DEMO_EVENTS = [
     venue: 'Guindy Tech Centre, Chennai',
     city: 'Chennai',
     category: 'Workshop',
+    description: `## Diagnose real slow queries
+
+Bring your toughest \`EXPLAIN (ANALYZE, BUFFERS)\` plans. This practical clinic covers indexing strategies, vacuum tuning, lock queues, and zero-downtime schema migrations.
+
+## What we cover
+
+- Reading query plans accurately under concurrent load
+- Composite, partial, and covering indexes in practice
+- Connection pooling, statement timeouts, and safe migrations
+
+> Ideal for backend engineers running Postgres in production.`,
     startsAt: new Date('2027-03-21T10:30:00+05:30'),
     ticketPriceMinor: 79900,
     availableSeats: 16,
@@ -88,6 +166,16 @@ const DEMO_EVENTS = [
     venue: 'Hinjewadi Phase 2, Pune',
     city: 'Pune',
     category: 'Conference',
+    description: `## End-to-end web engineering
+
+From PostgreSQL schemas to tactile browser interactions — engineers across Pune share how small teams build reliable, fast web applications without unnecessary complexity.
+
+## Agenda
+
+1. **9:30 AM** — Check-in and breakfast
+2. **10:15 AM** — Pragmatic monoliths vs. service boundaries
+3. **1:30 PM** — Testing full-stack flows that never flake
+4. **3:45 PM** — Design systems that stay fast as teams grow`,
     startsAt: new Date('2027-04-03T09:30:00+05:30'),
     ticketPriceMinor: 129900,
     availableSeats: 55,
@@ -98,6 +186,16 @@ const DEMO_EVENTS = [
     venue: 'Baner Studio Loft, Pune',
     city: 'Pune',
     category: 'Lightning Talks',
+    description: `## Six talks, ten minutes each
+
+Fast-paced evening sessions covering practical application security for product engineers.
+
+## Lineup
+
+- Passkeys & WebAuthn without breaking recovery flows
+- Hardening HttpOnly cookie sessions against CSRF
+- Threat modeling payment and booking race conditions
+- Automated secret scanning that developers actually keep enabled`,
     startsAt: new Date('2027-04-10T18:30:00+05:30'),
     ticketPriceMinor: 0,
     availableSeats: 35,
@@ -108,6 +206,15 @@ const DEMO_EVENTS = [
     venue: 'Lower Parel Makerspace, Mumbai',
     city: 'Mumbai',
     category: 'Panel',
+    description: `## Candid architecture conversation
+
+Four staff frontend engineers discuss state management, design-system governance, bundle budgets, and when to adopt (or skip) new frameworks.
+
+## Format
+
+- **4:00 PM** — Moderated panel discussion
+- **5:15 PM** — Open audience Q&A
+- **6:00 PM** — Informal networking over coffee`,
     startsAt: new Date('2027-04-17T16:00:00+05:30'),
     ticketPriceMinor: 59900,
     availableSeats: 30,
@@ -118,6 +225,9 @@ const DEMO_EVENTS = [
     venue: 'Bandra Kurla Complex, Mumbai',
     city: 'Mumbai',
     category: 'Conference',
+    description: `## Inside the runtime
+
+A deep dive into V8 garbage collection, libuv event-loop diagnostics, worker threads, and native fetch performance in modern Node.js.`,
     startsAt: new Date('2026-10-17T10:00:00+05:30'),
     ticketPriceMinor: 119900,
     availableSeats: 12,
@@ -128,6 +238,9 @@ const DEMO_EVENTS = [
     venue: 'Church Street Studio, Bengaluru',
     city: 'Bangalore',
     category: 'Hackathon',
+    description: `## Two days of open-source shipping
+
+Maintainers and first-time contributors collaborating in person on bug triage, docs, benchmarks, and release tooling.`,
     startsAt: new Date('2026-08-22T09:00:00+05:30'),
     ticketPriceMinor: 0,
     availableSeats: 0,
