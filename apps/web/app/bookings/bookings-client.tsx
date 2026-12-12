@@ -85,10 +85,10 @@ export default function BookingsClient() {
         <section className="page-intro" aria-labelledby="bookings-heading">
           <div>
             <h1 id="bookings-heading">My bookings</h1>
-            <p>Confirmed seats and cancelled passes for offline tech events you booked.</p>
+            <p>Confirmed seats and past cancellations.</p>
           </div>
           <Link className="text-action" href="/events">
-            Explore lineup <ArrowRight size={16} aria-hidden="true" />
+            Explore events <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </section>
 
@@ -100,7 +100,7 @@ export default function BookingsClient() {
           <div className="empty-panel" role="region" aria-labelledby="bookings-signin">
             <div>
               <h2 id="bookings-signin">Sign in to see your bookings</h2>
-              <p>Your confirmed tickets and cancellations appear here after you book.</p>
+              <p>Confirmed passes and cancellations appear here.</p>
             </div>
             <Link className="button-primary" href="/login">
               Sign in <ArrowRight size={16} aria-hidden="true" />
@@ -118,7 +118,7 @@ export default function BookingsClient() {
           <div className="empty-panel" role="status">
             <div>
               <h2>No bookings yet</h2>
-              <p>When you reserve seats at an event, your pass details will appear here.</p>
+              <p>Reserved seats will appear here.</p>
             </div>
             <Link className="button-primary" href="/events">
               Find an event <ArrowRight size={16} aria-hidden="true" />
@@ -173,7 +173,7 @@ export default function BookingsClient() {
                 <div className="empty-panel" role="status">
                   <div>
                     <h2>No cancelled bookings</h2>
-                    <p>Any reservation you cancel before an event starts will be listed here.</p>
+                    <p>Cancelled reservations will appear here.</p>
                   </div>
                   <button
                     type="button"
@@ -209,7 +209,11 @@ export default function BookingsClient() {
                               {booking.status}
                             </span>
                           </div>
-                          <h3>{booking.event.name}</h3>
+                          <h3>
+                            <Link className="event-title-link" href={`/events/${booking.event.id}`}>
+                              {booking.event.name}
+                            </Link>
+                          </h3>
                           <p className="booking-meta">
                             <span>
                               <MapPin size={13} aria-hidden="true" /> {booking.event.venue}

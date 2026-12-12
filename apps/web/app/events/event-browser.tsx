@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Calendar,
   Cpu,
-  LoaderCircle,
   MapPin,
   MessageSquare,
   Presentation,
@@ -21,13 +20,12 @@ import {
 import {
   EventApiError,
   TECH_CATEGORIES,
-  bookEvent,
   getEvents,
   type Event,
   type EventFilters,
 } from '@/lib/events';
-import { ApiError } from '@/lib/api';
-import { formatEventWhen, formatPrice, hasEventStarted } from '@/lib/format';
+import { formatEventWhen, formatPrice } from '@/lib/format';
+import BookingControls from '@/components/booking-controls';
 import SiteFooter from '@/components/site-footer';
 import SiteHeader from '@/components/site-header';
 import { useOptionalAuth } from '@/components/auth-provider';
@@ -35,7 +33,6 @@ import { useOptionalAuth } from '@/components/auth-provider';
 const PRICE_MIN = 0;
 const PRICE_MAX = 5000;
 const PRICE_STEP = 100;
-const QUICK_TICKET_OPTIONS = [1, 2, 4] as const;
 
 interface Filters {
   name: string;
@@ -123,129 +120,6 @@ function formatSliderLabel(min: number, max: number): string {
   if (min === 0 && max >= PRICE_MAX) return 'Any price';
   if (min === 0 && max === 0) return 'Free only';
   return `${minText} – ${maxText}`;
-}
-
-function EventBookingControls({
-  event,
-  onBooked,
-}: {
-  event: Event;
-  onBooked: (next: Event) => void;
-}) {
-  const auth = useOptionalAuth();
-  const user = auth?.user ?? null;
-  const [tickets, setTickets] = useState(1);
-  const [isBooking, setIsBooking] = useState(false);
-  const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
-
-  const started = hasEventStarted(event.startsAt);
-  const soldOut = event.availableSeats === 0;
-  const disabled = !user || started || soldOut || isBooking;
-  const maxSelectable = Math.max(1, event.availableSeats);
-  const effectiveTickets = Math.min(tickets, maxSelectable);
-  const totalMinor = event.ticketPriceMinor * effectiveTickets;
-
-  async function handleBook() {
-    setMessage(null);
-    setIsBooking(true);
-    try {
-      const booking = await bookEvent(event.id, effectiveTickets);
-      onBooked({
-        ...event,
-        availableSeats: Math.max(0, event.availableSeats - booking.tickets),
-      });
-      setMessage({
-        tone: 'ok',
-        text: `Booked ${booking.tickets} ticket${booking.tickets === 1 ? '' : 's'} · ${formatPrice(booking.totalPriceMinor)}.`,
-      });
-    } catch (cause) {
-      setMessage({
-        tone: 'error',
-        text:
-          cause instanceof ApiError
-            ? cause.message
-            : 'Booking failed. Check your connection and try again.',
-      });
-    } finally {
-      setIsBooking(false);
-    }
-  }
-
-  let helper = '';
-  if (!user) helper = 'Sign in to book tickets.';
-  else if (started) helper = 'This event has already started.';
-  else if (soldOut) helper = 'Sold out — no seats left.';
-
-  return (
-    <div className="event-book-panel">
-      <div className="ticket-picker">
-        <div className="ticket-quick-group" role="group" aria-label={`Quick ticket count for ${event.name}`}>
-          {QUICK_TICKET_OPTIONS.map((preset) => {
-            const presetDisabled = disabled || event.availableSeats < preset;
-            return (
-              <button
-                key={preset}
-                type="button"
-                className="ticket-preset"
-                aria-pressed={effectiveTickets === preset && !soldOut}
-                disabled={presetDisabled}
-                onClick={() => setTickets(preset)}
-              >
-                {preset}
-              </button>
-            );
-          })}
-        </div>
-        <div className="ticket-exact">
-          <label htmlFor={`tickets-${event.id}`}>Tickets</label>
-          <input
-            id={`tickets-${event.id}`}
-            className="qty-input"
-            type="number"
-            min={1}
-            max={maxSelectable}
-            value={effectiveTickets}
-            disabled={disabled && !isBooking}
-            onChange={(eventChange) => {
-              const raw = Number(eventChange.target.value);
-              setTickets(Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 1);
-            }}
-          />
-        </div>
-      </div>
-
-      <button
-        className="book-submit"
-        type="button"
-        disabled={disabled}
-        onClick={() => void handleBook()}
-      >
-        {isBooking ? (
-          <>
-            <LoaderCircle className="animate-spin" size={16} aria-hidden="true" /> Booking…
-          </>
-        ) : soldOut ? (
-          'Sold out'
-        ) : (
-          <>
-            Book seats · {formatPrice(totalMinor)}
-          </>
-        )}
-      </button>
-
-      {helper && <p className="field-hint">{helper}</p>}
-      {message && (
-        <p className="book-feedback" data-tone={message.tone} role="status">
-          {message.text}{' '}
-          {message.tone === 'ok' && (
-            <Link href="/bookings" className="text-action">
-              View bookings
-            </Link>
-          )}
-        </p>
-      )}
-    </div>
-  );
 }
 
 export default function EventBrowser({ initialName = '' }: { initialName?: string }) {
@@ -408,8 +282,8 @@ export default function EventBrowser({ initialName = '' }: { initialName?: strin
       <div className="page-body">
         <section className="page-intro" aria-labelledby="events-heading">
           <div>
-            <h1 id="events-heading">Explore the lineup</h1>
-            <p>Discover offline tech conferences, workshops, meetups, and hackathons across India.</p>
+            <h1 id="events-heading">Explore</h1>
+            <p>Conferences, workshops, meetups, and hackathons.</p>
           </div>
           {auth?.user ? (
             <Link className="text-action" href="/bookings">
@@ -426,7 +300,7 @@ export default function EventBrowser({ initialName = '' }: { initialName?: strin
           <div className="featured-gate" role="region" aria-labelledby="featured-signin-heading">
             <div className="featured-gate-copy">
               <h3 id="featured-signin-heading">Sign in to explore tech events.</h3>
-              <p>Browse conferences, filter by city or budget, and lock your seats in real time.</p>
+              <p>Filter by city or price and reserve seats directly.</p>
             </div>
             <div className="featured-gate-actions">
               <Link className="button-primary" href="/login">
@@ -584,8 +458,8 @@ export default function EventBrowser({ initialName = '' }: { initialName?: strin
                   <p>{hasSearched ? 'Nothing matched those filters.' : 'No upcoming events yet.'}</p>
                   <span>
                     {hasSearched
-                      ? 'Try widening your price range, switching city, or clearing the search.'
-                      : 'Check back when organizers publish new conferences.'}
+                      ? 'Widen the price range, switch city, or reset filters.'
+                      : 'New events will appear here once published.'}
                   </span>
                   {hasSearched && (
                     <button className="retry-button" type="button" onClick={() => void clearFilters()}>
@@ -622,7 +496,11 @@ export default function EventBrowser({ initialName = '' }: { initialName?: strin
                               <span className="event-code-tag">{item.eventCode}</span>
                             </div>
 
-                            <h3>{item.name}</h3>
+                            <h3>
+                              <Link className="event-title-link" href={`/events/${item.id}`}>
+                                {item.name}
+                              </Link>
+                            </h3>
 
                             <p className="event-venue">
                               <MapPin size={14} aria-hidden="true" />
@@ -642,11 +520,15 @@ export default function EventBrowser({ initialName = '' }: { initialName?: strin
                               <p className="event-price">
                                 {formatPrice(item.ticketPriceMinor)} <span>/ ticket</span>
                               </p>
+                              <Link className="event-detail-inline-link" href={`/events/${item.id}`}>
+                                Details <ArrowRight size={13} aria-hidden="true" />
+                              </Link>
                             </div>
                           </div>
 
-                          <EventBookingControls
+                          <BookingControls
                             event={item}
+                            inputId={`tickets-${item.id}`}
                             onBooked={(next) => {
                               setEvents((current) =>
                                 current.map((event) => (event.id === next.id ? next : event)),
@@ -661,7 +543,7 @@ export default function EventBrowser({ initialName = '' }: { initialName?: strin
               )}
             </section>
 
-            <p className="price-note">Prices are shown per ticket in Indian rupees (INR).</p>
+            <p className="price-note">Prices per ticket in INR.</p>
           </>
         )}
       </div>

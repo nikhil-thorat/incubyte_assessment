@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  MapPin,
   Pause,
   Play,
   RotateCw,
@@ -36,13 +35,13 @@ function EventCard({
 
   return (
     <article className={`featured-card${compact ? ' featured-card-compact' : ''}`}>
-      <div className="featured-card-art">
+      <div className="featured-card-top">
         <span className="featured-date">
-          <strong>{date.day}</strong>
-          <span>{date.month}</span>
+          <strong>{date.day}</strong> {date.month}
         </span>
         <span className="featured-category">{event.category}</span>
       </div>
+
       <div className="featured-card-copy">
         <h3>{event.name}</h3>
         <p className="featured-card-meta">
@@ -52,6 +51,7 @@ function EventCard({
             {date.weekday}, {date.time}
           </span>
         </p>
+
         <div className="featured-card-bottom">
           <span className={soldOut ? 'featured-seats-sold-out' : 'featured-seats'}>
             {soldOut
@@ -60,13 +60,14 @@ function EventCard({
           </span>
           <strong>{formatPrice(event.ticketPriceMinor)}</strong>
         </div>
+
         <Link
-          href={`/events?name=${encodeURIComponent(event.name)}`}
+          href={`/events/${event.id}`}
           aria-label={`Open ${event.name}`}
           tabIndex={tabIndex}
         >
-          {soldOut ? 'View details' : 'Reserve seat'}{' '}
-          <ArrowRight size={15} aria-hidden="true" />
+          {soldOut ? 'Details' : 'View event'}{' '}
+          <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
     </article>
@@ -88,15 +89,14 @@ export function EventRail({ events }: { events: Event[] }) {
       <div className="featured-heading">
         <div>
           <h2 className="section-title">Coming up</h2>
-          <p>Upcoming tech conferences, workshops, and meetups with seats open now.</p>
         </div>
         {events.length > 1 && (
           <div className="rail-controls" aria-label="Scroll events">
             <button type="button" aria-label="Previous events" onClick={() => move(-1)}>
-              <ArrowLeft size={18} />
+              <ArrowLeft size={16} />
             </button>
             <button type="button" aria-label="Next events" onClick={() => move(1)}>
-              <ArrowRight size={18} />
+              <ArrowRight size={16} />
             </button>
           </div>
         )}
@@ -109,8 +109,7 @@ export function EventRail({ events }: { events: Event[] }) {
         </div>
       ) : (
         <div className="featured-empty" role="status">
-          <p>No upcoming conferences yet.</p>
-          <span>Check back when organizers publish the next lineup.</span>
+          <p>No upcoming events yet.</p>
         </div>
       )}
     </section>
@@ -127,10 +126,6 @@ function UpcomingMarquee({ events }: { events: Event[] }) {
       <div className="featured-heading">
         <div>
           <h2 className="section-title">Upcoming events</h2>
-          <p>
-            Next {limited.length === 1 ? 'session' : `${limited.length} sessions`} on the
-            calendar across India. Hover any card to pause.
-          </p>
         </div>
         <div className="upcoming-controls">
           {shouldAnimate && (
@@ -141,20 +136,19 @@ function UpcomingMarquee({ events }: { events: Event[] }) {
               aria-label={paused ? 'Resume auto-scrolling events' : 'Pause auto-scrolling events'}
               onClick={() => setPaused((current) => !current)}
             >
-              {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
               {paused ? 'Resume' : 'Pause'}
             </button>
           )}
           <Link className="section-inline-link" href="/events">
-            Full lineup <ArrowRight size={15} aria-hidden="true" />
+            Full lineup <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>
 
       {limited.length === 0 ? (
         <div className="featured-empty" role="status">
-          <p>No upcoming events on the schedule yet.</p>
-          <span>Check back soon as organizers post new tech sessions.</span>
+          <p>No upcoming events on the calendar.</p>
         </div>
       ) : shouldAnimate ? (
         <div
@@ -274,24 +268,22 @@ export default function FeaturedEvents() {
 
     return (
       <div className="landing-events-stack">
-        <section className="featured-section city-featured-section" aria-label={`Top events in ${cityLabel}`}>
+        <section
+          className="featured-section city-featured-section"
+          aria-label={`Top events in ${cityLabel}`}
+        >
           <div className="featured-heading">
             <div>
               <h2 className="section-title">
                 Top events in <span className="city-heading-name">{cityLabel}</span>
               </h2>
-              <p>
-                {userCity
-                  ? `Recommended in-person tech sessions in ${userCity} based on your pass.`
-                  : 'In-person conferences, workshops, and meetups open for booking right now.'}
-              </p>
             </div>
             <Link
               className="section-inline-link"
               href={userCity ? `/events?city=${encodeURIComponent(userCity)}` : '/events'}
             >
               {userCity ? `All in ${userCity}` : 'Browse lineup'}{' '}
-              <ArrowRight size={15} aria-hidden="true" />
+              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
 
@@ -304,14 +296,11 @@ export default function FeaturedEvents() {
           ) : (
             <div className="featured-empty" role="status">
               <div className="featured-empty-copy">
-                <p>No upcoming events listed in {cityLabel} yet.</p>
-                <span>
-                  Explore live conferences and workshops across other cities while organizers
-                  publish new dates in {cityLabel}.
-                </span>
+                <p>No upcoming events in {cityLabel} yet.</p>
+                <span>Browse live sessions across other cities.</span>
               </div>
               <Link className="button-secondary" href="/events">
-                Explore all cities <ArrowRight size={15} aria-hidden="true" />
+                All cities <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -330,13 +319,9 @@ export default function FeaturedEvents() {
             <h2 className="section-title">
               Top events in <span className="city-heading-name">your city</span>
             </h2>
-            <p>
-              Sign in with your city on your pass to see upcoming conferences, workshops, and
-              meetups happening near you.
-            </p>
           </div>
           <Link className="section-inline-link" href="/events">
-            Explore lineup <ArrowRight size={15} aria-hidden="true" />
+            Explore lineup <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
 
@@ -359,28 +344,23 @@ export default function FeaturedEvents() {
               </h3>
               <p>
                 {showSignInGate
-                  ? 'Add your city when you create your pass and we will surface rooms happening near you, plus the live upcoming calendar.'
+                  ? 'Add your city to your pass to see upcoming rooms near you.'
                   : error}
               </p>
-              {showSignInGate && (
-                <span className="gate-city-meta">
-                  <MapPin size={14} aria-hidden="true" /> Matched to your city · Live seat counts in INR
-                </span>
-              )}
             </div>
             <div className="featured-gate-actions">
               {showSignInGate ? (
                 <>
                   <Link className="button-primary" href="/login">
-                    Sign in <ArrowRight size={16} aria-hidden="true" />
+                    Sign in <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                   <Link className="button-secondary" href="/register">
-                    Create pass <ArrowUpRight size={16} aria-hidden="true" />
+                    Create pass <ArrowUpRight size={15} aria-hidden="true" />
                   </Link>
                 </>
               ) : (
                 <button className="retry-button" type="button" onClick={() => void load()}>
-                  <RotateCw size={15} aria-hidden="true" /> Try again
+                  <RotateCw size={14} aria-hidden="true" /> Try again
                 </button>
               )}
             </div>
@@ -393,28 +373,27 @@ export default function FeaturedEvents() {
           <div className="featured-heading">
             <div>
               <h2 className="section-title">Upcoming events</h2>
-              <p>Live multi-city schedule across Conferences, Workshops, Meetups, and Hackathons.</p>
             </div>
             <Link className="section-inline-link" href="/login">
-              Unlock schedule <ArrowRight size={15} aria-hidden="true" />
+              Unlock schedule <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
           <div className="upcoming-tracks-strip">
             <div className="track-item">
               <strong>Conferences</strong>
-              <span>Full-day engineering tracks, keynotes, and hallway conversations.</span>
+              <span>Full-day tracks and keynotes.</span>
             </div>
             <div className="track-item">
               <strong>Workshops</strong>
-              <span>Small-room hands-on labs with real seat caps and live availability.</span>
+              <span>Small-room hands-on sessions.</span>
             </div>
             <div className="track-item">
               <strong>Meetups</strong>
-              <span>Evening talks and lightning demos with builders in your own city.</span>
+              <span>Evening talks in your city.</span>
             </div>
             <div className="track-item">
               <strong>Hackathons</strong>
-              <span>Weekend build sprints — reserve your spot before registration closes.</span>
+              <span>Weekend build sprints.</span>
             </div>
           </div>
         </section>
