@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import AdminEvents from './admin-events';
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: 'Events',
 };
