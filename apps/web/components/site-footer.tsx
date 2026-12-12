@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import BrandMark from '@/components/brand-mark';
 import { useOptionalAuth } from '@/components/auth-provider';
 
 export default function SiteFooter() {
@@ -13,15 +12,11 @@ export default function SiteFooter() {
       <div className="footer-grid">
         <div className="footer-brand">
           <Link className="event-wordmark" href="/">
-            <BrandMark />
             <span>
               Event<span className="wordmark-plus">++</span>
             </span>
           </Link>
-          <p>
-            Offline tech conferences, hands-on workshops, and local developer meetups across India.
-            Book the seat, wear the badge.
-          </p>
+          <p>Offline tech conferences, workshops, and meetups across India.</p>
         </div>
 
         <nav className="footer-col" aria-label="Discover">
@@ -53,7 +48,7 @@ export default function SiteFooter() {
             </li>
             {user?.role === 'admin' && (
               <li>
-                <Link href="/admin">Admin console</Link>
+                <Link href="/admin">Admin</Link>
               </li>
             )}
             {!user && (
@@ -70,7 +65,7 @@ export default function SiteFooter() {
         </nav>
 
         <nav className="footer-col" aria-label="Cities">
-          <h3>Tech hubs</h3>
+          <h3>Cities</h3>
           <ul>
             <li>
               <Link href="/events?city=Bangalore">Bangalore</Link>
@@ -92,8 +87,8 @@ export default function SiteFooter() {
       </div>
 
       <div className="footer-bottom">
-        <span>Event++ · Offline tech gatherings across India</span>
-        <span>Live seat counts and INR pricing served directly from the Event++ API.</span>
+        <span>Event++</span>
+        <span>Live seats and INR pricing via the Event++ API.</span>
       </div>
     </footer>
   );

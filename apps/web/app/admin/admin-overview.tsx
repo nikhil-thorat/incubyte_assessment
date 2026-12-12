@@ -54,7 +54,7 @@ export default function AdminOverview() {
       <div className="admin-title-row">
         <div>
           <h1>Overview</h1>
-          <p>Live inventory across upcoming tech events, seat capacity, and registered members.</p>
+          <p>Live event inventory and registered accounts.</p>
         </div>
         <Link className="admin-primary-action" href="/admin/events?new=1">
           <Plus size={16} aria-hidden="true" /> Create event

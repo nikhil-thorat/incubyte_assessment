@@ -3,24 +3,10 @@ import localFont from 'next/font/local';
 import { AuthProvider } from '@/components/auth-provider';
 import './globals.css';
 
-const schibsted = localFont({
-  src: '../public/fonts/SchibstedGrotesk-Variable.ttf',
+const publicSans = localFont({
+  src: '../public/fonts/PublicSans-Variable.woff2',
   weight: '100 900',
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const schibstedBody = localFont({
-  src: '../public/fonts/SchibstedGrotesk-Variable.ttf',
-  weight: '100 900',
-  variable: '--font-body',
-  display: 'swap',
-});
-
-const ibmPlexMono = localFont({
-  src: './fonts/ibm-plex-mono.woff2',
-  weight: '400 700',
-  variable: '--font-mono',
+  variable: '--font-sans-face',
   display: 'swap',
 });
 
@@ -29,7 +15,7 @@ export const metadata: Metadata = {
     default: 'Event++',
     template: '%s | Event++',
   },
-  description: 'Book seats at offline tech conferences, meetups, and workshops.',
+  description: 'Book seats at offline tech conferences, workshops, and meetups.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -37,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${schibsted.variable} ${schibstedBody.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${publicSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>

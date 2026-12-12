@@ -16,12 +16,9 @@ export default function Home() {
         <div className="home-copy">
           <h1 id="home-heading">
             <span className="hero-line">Find your people</span>
-            <span className="hero-line hero-line-accent">in person.</span>
+            <span className="hero-line hero-line-muted">in person.</span>
           </h1>
-          <p>
-            Offline developer conferences, hands-on workshops, and evening meetups across India.
-            Pick your city, see live seat availability, and claim your spot in the room.
-          </p>
+          <p>Developer conferences, workshops, and meetups across India.</p>
           <HeroActions />
         </div>
 
@@ -32,13 +29,17 @@ export default function Home() {
 
       <section className="community-section" aria-labelledby="community-heading">
         <div className="community-copy">
-          <h2 id="community-heading">Build the kind of network that ships.</h2>
+          <h2 id="community-heading">
+            Build a network
+            <br />
+            <span>that ships.</span>
+          </h2>
           <p>
-            Swap architecture notes over filter coffee, debug a hard problem between sessions, and
-            leave with collaborators you actually met face to face.
+            Meet the engineers behind the work. Trade ideas between sessions and leave with more
+            than slides.
           </p>
           <Link className="text-action" href="/events">
-            See where developers are meeting <ArrowRight size={16} aria-hidden="true" />
+            Browse events <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
 
@@ -46,13 +47,14 @@ export default function Home() {
           <div className="community-photo">
             <Image
               src="/images/community-gathering.jpg"
-              alt="Developers sharing a conversation around a table at an in-person tech gathering"
+              alt="People sharing a conversation around a table at an in-person gathering"
               width={1800}
               height={1250}
+              loading="eager"
               sizes="(max-width: 900px) 100vw, 52vw"
             />
           </div>
-          <figcaption>Good ideas travel further when they share a room.</figcaption>
+          <figcaption>Good ideas travel further face to face.</figcaption>
         </figure>
       </section>
 

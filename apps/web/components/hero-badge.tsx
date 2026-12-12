@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { MapPin } from 'lucide-react';
 import { useOptionalAuth } from '@/components/auth-provider';
 
-const BARCODE_WIDTHS = [3, 1.5, 2, 4, 1.5, 2.5, 1.5, 3.5, 2, 1.5, 4, 2, 1.5, 3, 2, 1.5, 3.5, 2];
+const BARCODE_WIDTHS = [2.5, 1.5, 2, 3.5, 1.5, 2, 1.5, 3, 2, 1.5, 3.5, 2, 1.5, 2.5, 2, 1.5, 3, 1.5];
 
 export function deriveCityCode(city?: string): string {
   if (!city) return 'IND';
@@ -26,24 +26,22 @@ export interface CredentialBadgeProps {
   city?: string;
   tier?: string;
   status?: string;
-  access?: string;
   serial?: string;
-  kindLabel?: string;
   highlightField?: 'credentials' | 'profile' | 'done' | null;
+  mutedName?: boolean;
   animated?: boolean;
   compact?: boolean;
 }
 
 export function CredentialBadge({
-  name = 'Builder Pass',
-  email = 'attendee@eventpp.in',
-  city = 'Across India',
-  tier = 'All-access attendee',
-  status = 'Ready to claim',
-  access = 'Conferences · Workshops',
-  serial = 'EP / 2026 / IND / PASS',
-  kindLabel = 'Attendee credential',
+  name = 'Developer',
+  email = 'you@eventpp.in',
+  city = 'Your city',
+  tier = 'Attendee',
+  status = 'Active',
+  serial = 'EP · IND · 2026',
   highlightField = null,
+  mutedName = false,
   animated = true,
   compact = false,
 }: CredentialBadgeProps) {
@@ -53,51 +51,46 @@ export function CredentialBadge({
   const badgeCard = (
     <article
       className={`conference-badge${compact ? ' conference-badge-compact' : ''}`}
-      aria-label={`Event++ attendee pass for ${name} in ${city}`}
+      aria-label={`Event++ pass for ${name} in ${city}`}
     >
       <div className="badge-punch-slot" aria-hidden="true" />
-      <div className="badge-accent-bar" aria-hidden="true" />
 
       <div className="badge-topline">
-        <span className="badge-org">Event++ / in-person</span>
         <span className="badge-mark" aria-hidden="true">
-          E<span>++</span>
+          Event<span>++</span>
         </span>
+        <span className="badge-tier-pill">{tier}</span>
       </div>
 
-      <div className={`badge-holder${highlightField === 'profile' ? ' is-highlighted' : ''}`}>
-        <p className="badge-event-kind">{kindLabel}</p>
-        <h2 className="badge-name">{name}</h2>
+      <motion.div
+        key={highlightField === 'done' ? `verified-${name}` : 'holder'}
+        className={`badge-holder${highlightField === 'profile' ? ' is-highlighted' : ''}${highlightField === 'done' ? ' is-verified' : ''}`}
+        initial={highlightField === 'done' && runMotion ? { opacity: 0, y: 8 } : false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <h2 className={`badge-name${mutedName ? ' is-muted' : ''}`}>{name}</h2>
         {email ? (
           <p className={`badge-email${highlightField === 'credentials' ? ' is-active-email' : ''}`}>
             {email}
           </p>
         ) : null}
-        <p className="badge-role">{tier}</p>
-      </div>
+      </motion.div>
 
       <dl className={`badge-meta-grid${highlightField === 'profile' ? ' is-highlighted' : ''}`}>
         <div>
-          <dt>CITY</dt>
+          <dt>City</dt>
           <dd>
             <MapPin size={13} aria-hidden="true" />
             {city}
           </dd>
         </div>
         <div>
-          <dt>STATUS</dt>
+          <dt>Status</dt>
           <dd className="badge-status-live">
             <span className="badge-live-dot" aria-hidden="true" />
             {status}
           </dd>
-        </div>
-        <div>
-          <dt>ROOMS</dt>
-          <dd>{access}</dd>
-        </div>
-        <div>
-          <dt>CHECK-IN</dt>
-          <dd>Live seat lock</dd>
         </div>
       </dl>
 
@@ -122,16 +115,16 @@ export function CredentialBadge({
 
       <motion.div
         className="hero-lanyard-drop"
-        initial={runMotion ? { y: -150, opacity: 0 } : false}
+        initial={runMotion ? { y: -140, opacity: 0 } : false}
         animate={{ y: 0, opacity: 1 }}
         transition={
           runMotion
             ? {
                 y: {
                   type: 'spring',
-                  stiffness: 175,
-                  damping: 13,
-                  mass: 1.15,
+                  stiffness: 170,
+                  damping: 14,
+                  mass: 1.12,
                 },
                 opacity: { duration: 0.32, ease: 'easeOut' },
               }
@@ -140,19 +133,19 @@ export function CredentialBadge({
       >
         <motion.div
           className="hero-lanyard-pendulum"
-          initial={runMotion ? { rotate: -7 } : false}
+          initial={runMotion ? { rotate: -6.5 } : false}
           animate={
             runMotion
               ? {
-                  rotate: [-7, 4.4, -2.7, 1.8, -1.25, 1.35, -1.25],
+                  rotate: [-6.5, 4, -2.4, 1.5, -1.1, 1.1, -1.1],
                 }
-              : { rotate: compact ? 0 : 1.2 }
+              : { rotate: compact ? 0 : 1 }
           }
           transition={
             runMotion
               ? {
                   rotate: {
-                    duration: 7.4,
+                    duration: 7.8,
                     times: [0, 0.14, 0.28, 0.42, 0.56, 0.78, 1],
                     ease: 'easeInOut',
                     repeat: Infinity,
@@ -164,7 +157,7 @@ export function CredentialBadge({
           whileHover={
             runMotion
               ? {
-                  rotate: 2.6,
+                  rotate: 2.2,
                   y: -4,
                   transition: { type: 'spring', stiffness: 260, damping: 18 },
                 }
@@ -189,19 +182,14 @@ export default function HeroBadge() {
 
   const cityCode = deriveCityCode(user?.city);
   const isAdmin = user?.role === 'admin';
-  const displayName = user?.name?.trim() || 'Aarav Sharma';
-  const displayEmail = user?.email?.trim() || 'aarav@eventpp.in';
-  const passTier = user
-    ? isAdmin
-      ? 'Organizer pass'
-      : 'Verified attendee'
-    : 'All-access attendee';
-  const locationValue = user?.city?.trim() || 'Bangalore';
-  const accessValue = isAdmin ? 'Catalog & Rooms' : 'Conferences · Workshops';
-  const statusValue = user ? 'Active member' : 'Ready to claim';
+  const displayName = user?.name?.trim() || 'Developer';
+  const displayEmail = user?.email?.trim() || 'you@eventpp.in';
+  const passTier = user ? (isAdmin ? 'Organizer' : 'Attendee') : 'All-Access';
+  const locationValue = user?.city?.trim() || 'Your city';
+  const statusValue = user ? 'Verified' : 'Ready to claim';
   const serialCode = user
-    ? `EP / ${cityCode} / ${user.id.slice(0, 4).toUpperCase()}`
-    : 'EP / 2026 / BLR / 042';
+    ? `EP · ${cityCode} · ${user.id.slice(0, 4).toUpperCase()}`
+    : 'EP · IND · 2026';
 
   return (
     <CredentialBadge
@@ -210,9 +198,7 @@ export default function HeroBadge() {
       city={locationValue}
       tier={passTier}
       status={statusValue}
-      access={accessValue}
       serial={serialCode}
-      kindLabel={user ? 'Pass holder' : 'Sample pass'}
     />
   );
 }

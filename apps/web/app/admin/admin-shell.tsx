@@ -46,8 +46,8 @@ export default function AdminShell({ children }: { children: ReactNode }) {
             <h1 id="admin-access-title">Admin access required</h1>
             <p>
               {user
-                ? 'This workspace is limited to Event++ organizers and administrators.'
-                : 'Sign in with an admin account to manage events, inventory, and members.'}
+                ? 'This workspace is for Event++ organizers.'
+                : 'Sign in with an admin account to continue.'}
             </p>
             <Link className="button-primary" href={user ? '/' : '/login'}>
               {user ? 'Return home' : 'Sign in'}

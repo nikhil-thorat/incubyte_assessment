@@ -156,7 +156,7 @@ export default function AdminUsers() {
       <div className="admin-title-row">
         <div>
           <h1>Users</h1>
-          <p>View registered Event++ members, update profiles or roles, and remove inactive accounts.</p>
+          <p>Manage member profiles, roles, and access.</p>
         </div>
       </div>
 

@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, LogOut } from 'lucide-react';
-import BrandMark from '@/components/brand-mark';
 import { useAuth } from '@/components/auth-provider';
 
 type ActivePage = 'explore' | 'bookings' | 'admin' | 'login' | 'register' | 'about';
@@ -21,7 +20,6 @@ export default function SiteHeader({ active }: { active?: ActivePage }) {
   return (
     <header className="site-header">
       <Link className="event-wordmark" href="/" aria-label="Event++ home">
-        <BrandMark />
         <span>
           Event<span className="wordmark-plus">++</span>
         </span>
@@ -47,15 +45,9 @@ export default function SiteHeader({ active }: { active?: ActivePage }) {
         {isLoading ? (
           <span className="header-muted">Checking session…</span>
         ) : user ? (
-          <>
-            <span className="header-user" title={`${user.name} · ${user.city} (${user.email})`}>
-              {user.name}
-              {user.city ? <span className="header-user-city">{user.city}</span> : null}
-            </span>
-            <button className="header-ghost" type="button" onClick={() => void handleLogout()}>
-              <LogOut size={15} aria-hidden="true" /> Sign out
-            </button>
-          </>
+          <button className="header-ghost" type="button" onClick={() => void handleLogout()}>
+            <LogOut size={14} aria-hidden="true" /> Sign out
+          </button>
         ) : (
           <>
             <Link
@@ -70,7 +62,7 @@ export default function SiteHeader({ active }: { active?: ActivePage }) {
               href="/register"
               aria-current={active === 'register' ? 'page' : undefined}
             >
-              Get your badge <ArrowUpRight size={16} aria-hidden="true" />
+              Get your badge <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </>
         )}

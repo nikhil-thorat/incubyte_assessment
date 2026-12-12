@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import { useOptionalAuth } from '@/components/auth-provider';
 import { deriveCityCode } from '@/components/hero-badge';
 
-const PASS_BARS = [2, 1, 3, 1.5, 2, 4, 1, 2, 1, 3, 2, 1, 2.5, 4, 1, 2, 3, 1, 2, 1.5, 3, 2, 1];
+const PASS_BARS = [2, 1, 3, 1.5, 2, 3.5, 1, 2, 1, 3, 2, 1, 2.5, 3.5, 1, 2, 3, 1, 2, 1.5, 3, 2, 1];
 
 export function HeroActions() {
   const auth = useOptionalAuth();
@@ -14,15 +14,15 @@ export function HeroActions() {
   return (
     <div className="hero-actions">
       <Link className="button-primary" href="/events">
-        Explore events <ArrowRight size={17} aria-hidden="true" />
+        Explore events <ArrowRight size={16} aria-hidden="true" />
       </Link>
       {user ? (
         <Link className="hero-text-link" href="/bookings">
-          My bookings <ArrowUpRight size={16} aria-hidden="true" />
+          My bookings <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       ) : (
         <Link className="hero-text-link" href="/register">
-          Get your badge <ArrowUpRight size={16} aria-hidden="true" />
+          Get your badge <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       )}
     </div>
@@ -33,55 +33,49 @@ export default function LandingCta() {
   const auth = useOptionalAuth();
   const user = auth?.user ?? null;
   const cityCode = deriveCityCode(user?.city);
-  const firstName = user?.name?.trim().split(/\s+/)[0] || '';
 
   return (
     <section className="signup-banner" aria-labelledby="signup-heading">
       <div className="signup-ticket-main">
-        <div className="signup-ticket-head" aria-hidden="true">
-          <span>EVENT++ · ADMIT ONE</span>
-          <span>IN-PERSON PASS</span>
-        </div>
-
         <h2 id="signup-heading">
           {user ? (
             <>
-              Next room starts
+              See you in
               <br />
-              in {user.city}.
+              {user.city}.
             </>
           ) : (
             <>
-              Your seat is
+              Get in
               <br />
-              waiting.
+              the room.
             </>
           )}
         </h2>
 
         <p>
           {user
-            ? `Welcome back, ${firstName}. Check live seat availability, claim your next conference or workshop, and keep every pass in one place.`
-            : 'Create your Event++ pass in two quick steps, pick your city, and lock your seat before doors close.'}
+            ? 'Browse open seats and keep every pass ready before doors open.'
+            : 'Create your pass in two steps and book seats with live availability.'}
         </p>
 
         <div className="signup-banner-actions">
           {user ? (
             <>
-              <Link className="cta-button-dark" href="/events">
-                Explore events <ArrowRight size={16} aria-hidden="true" />
+              <Link className="cta-button-light" href="/events">
+                Explore events <ArrowRight size={15} aria-hidden="true" />
               </Link>
-              <Link className="cta-button-outline" href="/bookings">
-                My bookings <ArrowUpRight size={16} aria-hidden="true" />
+              <Link className="cta-button-ghost" href="/bookings">
+                My bookings <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </>
           ) : (
             <>
-              <Link className="cta-button-dark" href="/register">
-                Get your badge <ArrowUpRight size={16} aria-hidden="true" />
+              <Link className="cta-button-light" href="/register">
+                Get your badge <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
-              <Link className="cta-button-outline" href="/events">
-                Browse lineup <ArrowRight size={16} aria-hidden="true" />
+              <Link className="cta-button-ghost" href="/events">
+                Browse lineup <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </>
           )}
@@ -93,19 +87,19 @@ export default function LandingCta() {
       <aside className="signup-ticket-stub" aria-hidden="true">
         <div className="stub-top">
           <span className="stub-mark">
-            E<span>++</span>
+            Event<span>++</span>
           </span>
-          <span className="stub-pill">{user ? 'ACTIVE PASS' : 'OPEN ACCESS'}</span>
+          <span className="stub-pill">{user ? 'Active' : 'Pass'}</span>
         </div>
 
         <div className="stub-meta">
           <div>
-            <small>HOLDER</small>
+            <small>Holder</small>
             <strong>{user ? user.name : 'Your Name'}</strong>
             <span>{user ? user.email : 'you@domain.com'}</span>
           </div>
           <div>
-            <small>HUB</small>
+            <small>City</small>
             <strong className="stub-city">
               <MapPin size={13} /> {user ? user.city : 'Across India'}
             </strong>
@@ -119,7 +113,7 @@ export default function LandingCta() {
             ))}
           </div>
           <span className="stub-serial">
-            {user ? `EP / ${cityCode} / ${user.id.slice(0, 4).toUpperCase()}` : 'EP / 2026 / IND / PASS'}
+            {user ? `EP · ${cityCode} · ${user.id.slice(0, 4).toUpperCase()}` : 'EP · IND · 2026'}
           </span>
         </div>
       </aside>
