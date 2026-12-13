@@ -1,7 +1,8 @@
-# AI conversation history
+# AI Conversation History
 
-Store complete, unedited exports from every AI tool used for this assessment. Do not summarise,
-edit or convert the history. Redact credentials, personal information and local file paths where
-necessary.
+Complete, unedited conversation exports from every AI tool used during this assessment, retained for full transparency.
 
-Suggested layout: `prompts/opencode/`.
+## Directory Layout
+
+- `prompts/opencode/` — Pair-programming sessions used to build the TDD backend, database migrations, concurrency tests, and initial frontend foundation.
+- `prompts/antigravity/` — Sessions used for frontend UX/visual polish, rich markdown event descriptions, admin user management, production containerization, Railway deployment, and submission documentation.

@@ -8,6 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:local": "node scripts/setup.mjs && node scripts/dev.mjs",
     "dev:api": "pnpm --filter @incubyte/api dev",
     "dev:web": "pnpm --filter @incubyte/web dev",
     "build": "pnpm -r build",

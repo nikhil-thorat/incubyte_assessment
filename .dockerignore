@@ -13,6 +13,7 @@ apps/web/out
 apps/web/tsconfig.tsbuildinfo
 docs
 prompts
+/public
 spec.md
 README.md
 *.log
