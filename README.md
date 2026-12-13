@@ -56,6 +56,10 @@ Tests use the dedicated `incubyte_test` PostgreSQL database. They reset its tabl
 
 Stop the local database with `docker compose down`. Add `-v` only when you want to delete its stored database volume.
 
+## Deployment
+
+See [docs/deployment.md](docs/deployment.md) for deploying the API, Next.js frontend, and PostgreSQL to Railway (or testing the production Docker images locally with `compose.prod.yaml`).
+
 ## My AI Usage
 
 OpenCode was used as a pair-programming assistant to discuss requirements, review implementation choices, and help write test-first backend increments. The developer reviewed and ran the changes. The complete conversation export is kept in `prompts/opencode/`.

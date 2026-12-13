@@ -17,6 +17,20 @@ export type ApiRouterDependencies = {
 export function createApiRouter(dependencies: ApiRouterDependencies): Router {
   const router = Router();
 
+  router.get('/health', async (_request, response) => {
+    try {
+      await dependencies.db.query('SELECT 1');
+      response.status(200).json({ status: 'ok' });
+    } catch {
+      response.status(503).json({
+        error: {
+          code: 'SERVICE_UNAVAILABLE',
+          message: 'Database unavailable.',
+        },
+      });
+    }
+  });
+
   router.use('/auth', createAuthRouter(dependencies));
   router.use('/events', createEventRouter(dependencies));
   router.use('/bookings', createBookingRouter(dependencies));

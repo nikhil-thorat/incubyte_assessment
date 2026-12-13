@@ -22,6 +22,7 @@ export function createApp({
 }: CreateAppOptions): Express {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(requestId);
   app.use(requestLogger(logger));
   app.use(cors({ allowedOrigins }));
