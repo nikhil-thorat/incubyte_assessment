@@ -374,6 +374,12 @@ Lint (`eslint`), strict TypeScript typecheck (`tsc --noEmit`), and production bu
 | ---------------------------------------------------- | ------------------------------------------------------------------ |
 | ![My Bookings Page](public/My%20Bookings%20Page.png) | ![Cancelled Bookings Page](public/Cancelled%20Bookings%20Page.png) |
 
+### Admin Dashboard
+
+| Admin Dashboard & Management           |
+| -------------------------------------- |
+| ![Admin Page](public/Admin%20Page.png) |
+
 ---
 
 ## My AI Usage
